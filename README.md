@@ -24,10 +24,10 @@ W.I.P.
     <li>
       <a href="#Experiments">Experiments</a>
       <ol>
-        <li><a href="#2D_Image_Regression">2D Image Regression</a></li>
-        <li><a href="#Audio_Signal_Representation">Audio Signal Representation</a></li>
-        <li><a href="#Possion Image Reconstruction">Possion Image Reconstruction</a></li>
-        <li><a href="#Neural Radiance Field">Neural Radiance Field</a></li>
+        <li><a href="#2D-Image-Regression">2D Image Regression</a></li>
+        <li><a href="#Audio-Signal-Representation">Audio Signal Representation</a></li>
+        <li><a href="#Possion-Image-Reconstruction">Possion Image Reconstruction</a></li>
+        <li><a href="#Neural-Radiance-Field">Neural Radiance Field</a></li>
       </ol>
     </li>
     <li>
