@@ -42,10 +42,10 @@ W.I.P.
 
 
 # Overview
-![image](./asset/overview.png)
+![image](./assets/overview.png)
 
 # Tasks
-![image](./asset/task.png)
+![image](./assets/task.png)
 
 # Experiments
 ## 2D Image Regression
