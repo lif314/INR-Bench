@@ -30,12 +30,12 @@ W.I.P.
         <li><a href="#Neural-Radiance-Field">Neural Radiance Field</a></li>
       </ol>
     </li>
-    <li>
+    <!-- <li>
       <a href="#Acknowledgement">Acknowledgement</a>
     </li>
     <li>
       <a href="#Citation">Citation</a>
-    </li>
+    </li> -->
   </ol>
 </details>
 
