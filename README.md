@@ -53,6 +53,7 @@ W.I.P.
 ![rgb](./assets/rgb.png)
 
 ## 2D Image Inpainting
+![inpainting](./assets/inpainting.png)
 
 ## Audio Signal Representation
 ![audio](./assets/audio.png)
