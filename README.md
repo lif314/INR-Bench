@@ -25,6 +25,7 @@ W.I.P.
       <a href="#Experiments">Experiments</a>
       <ol>
         <li><a href="#2D-Image-Regression">2D Image Regression</a></li>
+        <li><a href="#2D-Image-Inpainting">2D Image Inpainting</a></li>
         <li><a href="#Audio-Signal-Representation">Audio Signal Representation</a></li>
         <li><a href="#Possion-Image-Reconstruction">Possion Image Reconstruction</a></li>
         <li><a href="#Neural-Radiance-Field">Neural Radiance Field</a></li>
@@ -42,17 +43,19 @@ W.I.P.
 
 
 # Overview
-![image](./assets/overview.png)
+![overview](./assets/overview.png)
 
 # Tasks
-![image](./assets/task.png)
+![task](./assets/task.png)
 
 # Experiments
 ## 2D Image Regression
+![rgb](./assets/rgb.png)
 
+## 2D Image Inpainting
 
 ## Audio Signal Representation
-
+![audio](./assets/audio.png)
 
 ## Possion Image Reconstruction
 
