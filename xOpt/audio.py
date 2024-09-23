@@ -12,7 +12,7 @@ def get_audio_opts():
     parser.set_defaults(input_grid_size=512)
     parser.set_defaults(hidden_grid_size=5)
     parser.set_defaults(output_grid_size=3)
-    parser.set_defaults(save_dir='logs/audio')
+    parser.set_defaults(save_dir='logs/audio_regression')
 
     # siren
     parser.set_defaults(first_omega_0=3000.)

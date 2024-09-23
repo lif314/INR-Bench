@@ -1,4 +1,5 @@
 import torch
+import os
 
 # datasets
 from xDataset.audio import AudioDataset
@@ -139,7 +140,6 @@ class CoordSystem(LightningModule):
 
     def on_validation_epoch_end(self):
         mean_loss = torch.cat([x['val_loss'] for x in self.validation_step_outputs]).mean()
-        # mean_psnr = -10*torch.log10(mean_loss)
         a_gt = torch.cat([x['a_gt'] for x in self.validation_step_outputs])
         a_pred = torch.cat([x['a_pred'] for x in self.validation_step_outputs])
         
@@ -170,8 +170,8 @@ if __name__ == '__main__':
     model_summary = ModelSummary(max_depth=-1)
     callbacks = [pbar, model_summary]
 
-    logger = TensorBoardLogger(save_dir=hparams.save_dir,
-                               name=hparams.exp_name,
+    logger = TensorBoardLogger(save_dir=os.path.join(hparams.save_dir, hparams.arch),
+                               name=hparams.kan_act if hparams.arch== 'kan' else hparams.mlp_act,
                                default_hp_metric=False)
 
     trainer = Trainer(max_epochs=hparams.num_epochs,
