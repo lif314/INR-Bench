@@ -17,6 +17,19 @@ def get_audio_opts():
     # siren
     parser.set_defaults(first_omega_0=3000.)
 
+    ###### Positional Encoding
+    # FFN
+    parser.add_argument('--ffn_scale', type=float, default=100.)
+    parser.add_argument('--mapping_input', type=int, default=32)
+    
+    # NeRF
+    parser.add_argument('--num_frequencies', type=int, default=4)
+    # parser.add_argument('--disable_use_nyquist', action='store_false', help='')
+
+    # SIREN
+    parser.add_argument('--hidden_omega_0', type=float, default=30.,
+                        help='omega in siren')
+
     parser.add_argument('--wav_path', type=str, default='data/audio/gt_bach.wav',
                         help='path to the image to reconstruct')
    

@@ -5,18 +5,20 @@ def get_opts_common(parser):
                         help='resolution (img_w, img_h) of the image')
     parser.add_argument('--use_pe', default=False, action='store_true',
                         help='use positional encoding or not')
-    parser.add_argument('--arch', type=str, default='identity',
-                        choices=['kan', 'relu', 'ff', 'siren', 'siren_org', 
+    
+    parser.add_argument('--arch', type=str, default='mlp',
+                        choices=['mlp', 'kan'],
+                        help='Model Arch')
+    
+    # MLP Activations
+    parser.add_argument('--mlp_act', type=str, default='relu',
+                        choices=['relu', 'ff', 'siren', 'siren_org', 
                                  'gabor', 'bacon','gaussian', 'quadratic',
                                 'multi-quadratic','laplacian', 'super-gaussian', 'expsin'],
                         help='network structure')
     
-    parser.add_argument('--in_features', type=int, default=1,
-                        help='input dim of Network')
-    parser.add_argument('--out_features', type=int, default=1,
-                        help='out dim of Network')
-    # options for KAN
-    parser.add_argument('--kan_basis', type=str, default='fourier',
+    # KAN Basis Functions
+    parser.add_argument('--kan_act', type=str, default='fourier',
                         choices=['bspline','grbf', 'rbf', 'taylor',
                                  'fourier', 'fcn', 'fcn_interpo',
                                  'chebyshev', 'jacobi', 'bessel',
@@ -25,6 +27,16 @@ def get_opts_common(parser):
                                  'laguerre', 'mexican_hat', 'morlet',
                                  'dog', 'meyer', 'shannon', 'bump'],
                         help='KAN basis functions')
+    
+    parser.add_argument('--pe_type', type=str, default='None',
+                        choices=['NeRF', 'RFF'],
+                        help='positional encoding')
+    
+    parser.add_argument('--in_features', type=int, default=1,
+                        help='input dim of Network')
+    parser.add_argument('--out_features', type=int, default=1,
+                        help='out dim of Network')
+   
     
     parser.add_argument('--hidden_layers', type=int, default=4,
                         help='number of KAN hidden layers')

@@ -2,7 +2,7 @@ from torch import nn
 from xPE.frequency_encoding import FrequencyEncoding
 from xPE.gaussian_encoding import GaussianEncoding
 
-class Encoding(nn.Module):
+class PosEncoding(nn.Module):
     def __init__(self, encoding=None):
         self.encoding_dict = {'frequency': FrequencyEncoding,
                               'gaussian': GaussianEncoding

@@ -1,6 +1,7 @@
 from torch import nn
 from xMLP.weight_init import *
 from xMLP.activations import *
+from xPE import PosEncoding
 
 class MLP(nn.Module):
     def __init__(self,
@@ -11,6 +12,7 @@ class MLP(nn.Module):
                  act='relu',
                  act_trainable=False,
                  outermost_linear=True,
+                 pos_encode_configs={'type': None},
                  **kwargs):
         super().__init__()
 
@@ -34,12 +36,24 @@ class MLP(nn.Module):
             'sine_normal':(SirenActivation(a=kwargs['a'], trainable=False), init_weights_normal, None),
             'sine_xavier':(SirenActivation(a=kwargs['a'], trainable=False), init_weights_xavier, None),
             'gabor-wavelet':(WireActivation(trainable=True), init_weights_normal, None),
-            'learnable-sine':(IncodeActivation(omega=kwargs['hidden_omega_0'],trainable=True), init_weights_sine, init_weights_sine_first),
+            # 'learnable-sine':(IncodeActivation(omega=kwargs['hidden_omega_0'],trainable=True), init_weights_sine, init_weights_sine_first),
         }
 
         nl, nl_weight_init, first_layer_init = nls_and_inits[act]
 
         self.weight_init = nl_weight_init
+
+        self.pos_encode = pos_encode_configs['type']
+        if self.pos_encode in PosEncoding().encoding_dict.keys():
+            self.positional_encoding = PosEncoding(self.pos_encode).run(in_features=in_features, pos_encode_configs=pos_encode_configs)
+            in_features = self.positional_encoding.out_dim
+        elif self.pos_encode == None:
+            self.pos_encode = False
+        else:
+            assert "Invalid pos_encode. Choose from: [frequency, gaussian]"
+
+        if self.pos_encode:
+            print("PE Dim: ", self.positional_encoding.out_dim)
 
         self.net = []
         self.net.append(MetaSequential(
@@ -66,5 +80,7 @@ class MLP(nn.Module):
             self.net[0].apply(first_layer_init)
 
     def forward(self, x):
+        if self.pos_encode:
+            x = self.positional_encoding(x)
         return self.net(x)
     
