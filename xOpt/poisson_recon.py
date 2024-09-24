@@ -1,0 +1,48 @@
+import argparse
+from xOpt.common import get_opts_common
+
+
+def get_gray_opts():
+    parser = argparse.ArgumentParser()
+    get_opts_common(parser)
+    parser.set_defaults(in_features=2)
+    parser.set_defaults(out_features=1)
+
+    # siren
+    parser.set_defaults(outermost_linear=True)
+
+    parser.set_defaults(save_dir='logs/image_gray')
+    parser.add_argument('--image_path', type=str, default='data/uv_reg/camera.png',
+                        help='path to the image to reconstruct')
+    return parser.parse_args()
+
+def get_grad_opts():
+    parser = argparse.ArgumentParser()
+    get_opts_common(parser)
+    parser.set_defaults(in_features=2)
+    parser.set_defaults(out_features=1)
+    parser.set_defaults(input_grid_size=8)
+    parser.set_defaults(hidden_grid_size=5)
+    parser.set_defaults(output_grid_size=3)
+
+    # siren
+    parser.set_defaults(outermost_linear=True)
+
+    parser.set_defaults(save_dir='logs/image_gradient')
+    parser.add_argument('--image_path', type=str, default='data/uv_reg/camera.png',
+                        help='path to the image to reconstruct')
+    return parser.parse_args()
+
+def get_laplace_opts():
+    parser = argparse.ArgumentParser()
+    get_opts_common(parser)
+    parser.set_defaults(in_features=2)
+    parser.set_defaults(out_features=1)
+    # siren
+    parser.set_defaults(outermost_linear=True)
+    parser.set_defaults(batch_size=16384) # 65536=256*256
+
+    parser.set_defaults(save_dir='logs/image_laplace')
+    parser.add_argument('--image_path', type=str, default='data/uv_reg/camera.png',
+                        help='path to the image to reconstruct')
+    return parser.parse_args()

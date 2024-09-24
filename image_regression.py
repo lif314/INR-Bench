@@ -109,7 +109,7 @@ class CoordSystem(LightningModule):
         return [self.opt], [scheduler]
 
     def training_step(self, batch, batch_idx):
-        rgb_pred = self(batch['uv'])
+        rgb_pred = self(batch['uv'])['model_out']
 
         if hparams.arch=='bacon':
             loss = sum(mse(x, batch['rgb']) for x in rgb_pred)
@@ -125,7 +125,7 @@ class CoordSystem(LightningModule):
         return loss
 
     def validation_step(self, batch, batch_idx):
-        rgb_pred = self(batch['uv'])
+        rgb_pred = self(batch['uv'])['model_out']
 
         if hparams.arch=='bacon':
             loss = mse(rgb_pred[-1], batch['rgb'], reduction='none')

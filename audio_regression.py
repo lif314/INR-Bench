@@ -19,6 +19,7 @@ from xMetric.audio import calc_snr, compute_log_distortion
 # optimizer
 from torch.optim import Adam
 from torch.optim.lr_scheduler import CosineAnnealingLR
+import schedulefree
 
 # pytorch lightning
 from pytorch_lightning import LightningModule, Trainer, seed_everything
@@ -104,13 +105,14 @@ class CoordSystem(LightningModule):
                           pin_memory=True)
 
     def configure_optimizers(self):
-        self.opt = Adam(self.model.parameters(), lr=self.hparams.lr)
-        scheduler = CosineAnnealingLR(self.opt, hparams.num_epochs, hparams.lr/1e2)
+        self.opt = schedulefree.AdamWScheduleFree(self.model.parameters(), lr=self.hparams.lr)
+        # self.opt = Adam(self.model.parameters(), lr=self.hparams.lr)
+        # scheduler = CosineAnnealingLR(self.opt, hparams.num_epochs, hparams.lr/1e2)
 
-        return [self.opt], [scheduler]
+        return [self.opt] #, [scheduler]
 
     def training_step(self, batch, batch_idx):
-        a_pred = self(batch['t'])
+        a_pred = self(batch['t'])['model_out']
 
         loss = mse(a_pred, batch['a'])
 
@@ -123,7 +125,7 @@ class CoordSystem(LightningModule):
         return loss
 
     def validation_step(self, batch, batch_idx):
-        a_pred = self(batch['t'])
+        a_pred = self(batch['t'])['model_out']
 
         loss = mse(a_pred, batch['a'], reduction='none')
 

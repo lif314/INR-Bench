@@ -6,7 +6,6 @@ import cv2
 import imageio
 import torch
 
-
 class RGBImageDataset(Dataset):
     def __init__(self, image_path: str, img_wh: Tuple[int, int], split: str):
         image = imageio.imread(image_path)[..., :3]/255.

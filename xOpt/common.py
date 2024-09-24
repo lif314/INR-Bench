@@ -32,6 +32,20 @@ def get_opts_common(parser):
                         choices=['NeRF', 'RFF'],
                         help='positional encoding')
     
+    ###### Positional Encoding
+    # FFN
+    parser.add_argument('--ffn_scale', type=float, default=100.)
+    parser.add_argument('--mapping_input', type=int, default=32)
+    
+    # NeRF
+    parser.add_argument('--num_frequencies', type=int, default=4)
+    # parser.add_argument('--disable_use_nyquist', action='store_false', help='')
+
+    # SIREN
+    parser.add_argument('--hidden_omega_0', type=float, default=30.,
+                        help='omega in siren')
+    
+    
     parser.add_argument('--in_features', type=int, default=1,
                         help='input dim of Network')
     parser.add_argument('--out_features', type=int, default=1,

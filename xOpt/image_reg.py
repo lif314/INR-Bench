@@ -15,20 +15,6 @@ def get_rgb_opts():
     parser.set_defaults(first_omega_0=30.)
     parser.set_defaults(omega_0=30.)
     parser.set_defaults(outermost_linear=True)
-   
-
-    ###### Positional Encoding
-    # FFN
-    parser.add_argument('--ffn_scale', type=float, default=100.)
-    parser.add_argument('--mapping_input', type=int, default=32)
-    
-    # NeRF
-    parser.add_argument('--num_frequencies', type=int, default=4)
-    # parser.add_argument('--disable_use_nyquist', action='store_false', help='')
-
-    # SIREN
-    parser.add_argument('--hidden_omega_0', type=float, default=30.,
-                        help='omega in siren')
 
     parser.add_argument('--image_path', type=str, default='data/uv_reg/fox.jpg',
                         help='path to the image to reconstruct')

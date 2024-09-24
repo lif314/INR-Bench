@@ -80,7 +80,25 @@ class MLP(nn.Module):
             self.net[0].apply(first_layer_init)
 
     def forward(self, x):
-        if self.pos_encode:
-            x = self.positional_encoding(x)
-        return self.net(x)
+        # Enables us to compute gradients w.r.t. coordinates
+        coords_org = x.clone().detach().requires_grad_(True)
+        coords = coords_org
+        
+        output = None
+        if x.dim() == 3:
+            coords = coords.squeeze(0)
+            if self.pos_encode:
+                coords = self.positional_encoding(coords)
+            output = self.net(coords).unsqueeze(0)
+        else:
+            if self.pos_encode:
+                coords = self.positional_encoding(coords)
+            output = self.net(coords)
+        
+        return {'model_in': coords_org, 'model_out':  output}
+
+
+        # if self.pos_encode:
+        #     x = self.positional_encoding(x)
+        # return self.net(x)
     
