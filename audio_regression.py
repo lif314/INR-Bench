@@ -9,8 +9,8 @@ from torch.utils.data import DataLoader
 from xOpt.audio import get_audio_opts
 
 # models
-from xMLP.mlps import MLP
-from xKAN.kans import KAN
+from xModel.mlps import MLP
+from xModel.kans import KAN
 
 # metrics
 from xMetric.common import mse

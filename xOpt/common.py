@@ -3,8 +3,6 @@ import argparse
 def get_opts_common(parser):
     parser.add_argument('--img_wh', nargs="+", type=int, default=[256, 256],
                         help='resolution (img_w, img_h) of the image')
-    parser.add_argument('--use_pe', default=False, action='store_true',
-                        help='use positional encoding or not')
     
     parser.add_argument('--arch', type=str, default='mlp',
                         choices=['mlp', 'kan'],

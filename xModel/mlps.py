@@ -1,7 +1,10 @@
 from torch import nn
-from xMLP.weight_init import *
-from xMLP.activations import *
+from xModel.xMLP.weight_init import *
+from xModel.xMLP.activations import *
 from xPE import PosEncoding
+
+# usually used in NeRF (3D task)
+# from xPE import encodings as encoding
 
 class MLP(nn.Module):
     def __init__(self,
@@ -42,6 +45,38 @@ class MLP(nn.Module):
         nl, nl_weight_init, first_layer_init = nls_and_inits[act]
 
         self.weight_init = nl_weight_init
+
+        # self.pos_encode = True
+        # self.positional_encoding = encoding.NeRFEncoding(
+        #     in_dim=in_features,
+        #     num_frequencies=11,
+        #     min_freq_exp=0,
+        #     max_freq_exp=6,
+        #     include_input=True
+        # )
+
+        # self.positional_encoding = encoding.RFFEncoding(
+        #     in_dim=in_features,
+        #     num_frequencies=8,
+        #     scale=10
+        # )
+
+        # in_dim must 3
+        # self.positional_encoding = encoding.HashEncoding(
+        #     num_levels=8,
+        #     min_res=2,
+        #     max_res=128,
+        #     log2_hashmap_size=4,
+        #     features_per_level=3,
+        #     hash_init_scale=0.001
+        # )
+
+        # Direction input should have three dimensions
+        # self.positional_encoding = encoding.SHEncoding(
+        #     levels=4
+        # )
+
+        # in_features = self.positional_encoding.get_out_dim()
 
         self.pos_encode = pos_encode_configs['type']
         if self.pos_encode in PosEncoding().encoding_dict.keys():

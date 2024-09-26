@@ -1,5 +1,4 @@
 import torch
-from einops import rearrange
 import os
 
 # datasets
@@ -10,8 +9,8 @@ from torch.utils.data import DataLoader
 from xOpt.sdf_reg import get_sdf_opts
 
 # models
-from xMLP.mlps import MLP
-from xKAN.kans import KAN
+from xModel.mlps import MLP
+from xModel.kans import KAN
 
 # metrics
 from xMetric.common import mse
@@ -32,7 +31,6 @@ seed_everything(42, workers=True)
 def get_learning_rate(optimizer):
     for param_group in optimizer.param_groups:
         return param_group['lr']
-
 
 class CoordSystem(LightningModule):
     def __init__(self, hparams):

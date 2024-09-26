@@ -3,74 +3,74 @@ import torch.nn as nn
 
 def get_kan_layer(kan_basis_type='bspline'):
     if kan_basis_type == 'bspline':
-        from xKAN.bspine_kan import SplineKANLayer
+        from xModel.xKAN.bspine_kan import SplineKANLayer
         return SplineKANLayer
     elif kan_basis_type == 'grbf':
-        from xKAN.grbf_kan import GRBFKANLayer
+        from xModel.xKAN.grbf_kan import GRBFKANLayer
         return GRBFKANLayer
     elif kan_basis_type == 'rbf':
-        from xKAN.rbf_kan import RBFKANLayer
+        from xModel.xKAN.rbf_kan import RBFKANLayer
         return RBFKANLayer
     elif kan_basis_type == 'fourier':
-        from xKAN.fourier_kan import FourierKANLayer
+        from xModel.xKAN.fourier_kan import FourierKANLayer
         return FourierKANLayer
     elif kan_basis_type == 'taylor':
-        from xKAN.taylor_kan import TaylorLayer
+        from xModel.xKAN.taylor_kan import TaylorLayer
         return TaylorLayer
     elif kan_basis_type == 'fcn':
-        from xKAN.fcn_kan import FCNKANLayer
+        from xModel.xKAN.fcn_kan import FCNKANLayer
         return FCNKANLayer
     elif kan_basis_type == 'fcn_interpo':
-        from xKAN.fcn_kan import FCNKANInterpoLayer
+        from xModel.xKAN.fcn_kan import FCNKANInterpoLayer
         return FCNKANInterpoLayer
     elif kan_basis_type == 'chebyshev':
-        from xKAN.chebyshev_kan import ChebyKANLayer
+        from xModel.xKAN.chebyshev_kan import ChebyKANLayer
         return ChebyKANLayer
     elif kan_basis_type == 'jacobi':
-        from xKAN.jacobi_kan import JacobiKANLayer
+        from xModel.xKAN.jacobi_kan import JacobiKANLayer
         return JacobiKANLayer
     elif kan_basis_type == 'bessel':
-        from xKAN.bessel_kan import BesselKANLayer
+        from xModel.xKAN.bessel_kan import BesselKANLayer
         return BesselKANLayer
     elif kan_basis_type == 'chebyshev2':
-        from xKAN.chebyshev2_kan import Cheby2KANLayer
+        from xModel.xKAN.chebyshev2_kan import Cheby2KANLayer
         return Cheby2KANLayer
     elif kan_basis_type == 'finonacci':
-        from xKAN.fibonacci_kan import FibonacciKANLayer
+        from xModel.xKAN.fibonacci_kan import FibonacciKANLayer
         return FibonacciKANLayer
     elif kan_basis_type == 'hermite':
-        from xKAN.hermite_kan import HermiteKANLayer
+        from xModel.xKAN.hermite_kan import HermiteKANLayer
         return HermiteKANLayer
     elif kan_basis_type == 'legendre':
-        from xKAN.legendre_kan import LegendreKANLayer
+        from xModel.xKAN.legendre_kan import LegendreKANLayer
         return LegendreKANLayer
     elif kan_basis_type == 'gegenbauer':
-        from xKAN.gegenbauer_kan import GegenbauerKANLayer
+        from xModel.xKAN.gegenbauer_kan import GegenbauerKANLayer
         return GegenbauerKANLayer
     elif kan_basis_type == 'lucas':
-        from xKAN.lucas_kan import LucasKANLayer
+        from xModel.xKAN.lucas_kan import LucasKANLayer
         return LucasKANLayer
     elif kan_basis_type == 'laguerre':
-        from xKAN.laguerre_kan import LaguerreKANLayer
+        from xModel.xKAN.laguerre_kan import LaguerreKANLayer
         return LaguerreKANLayer
     # TODO add wavelet kans
     elif kan_basis_type == 'mexican_hat':
-        from xKAN.wav_kan import MexicanHatKANLayer
+        from xModel.xKAN.wav_kan import MexicanHatKANLayer
         return MexicanHatKANLayer
     elif kan_basis_type == 'morlet':
-        from xKAN.wav_kan import MorletKANLayer
+        from xModel.xKAN.wav_kan import MorletKANLayer
         return MorletKANLayer
     elif kan_basis_type == 'dog':
-        from xKAN.wav_kan import DoGKANLayer
+        from xModel.xKAN.wav_kan import DoGKANLayer
         return DoGKANLayer
     elif kan_basis_type == 'meyer':
-        from xKAN.wav_kan import MeyerKANLayer
+        from xModel.xKAN.wav_kan import MeyerKANLayer
         return MeyerKANLayer
     elif kan_basis_type == 'shannon':
-        from xKAN.wav_kan import ShannonKANLayer
+        from xModel.xKAN.wav_kan import ShannonKANLayer
         return ShannonKANLayer
     elif kan_basis_type == 'bump':
-        from xKAN.wav_kan import BumpKANLayer
+        from xModel.xKAN.wav_kan import BumpKANLayer
         return BumpKANLayer
     else:
         print("Not Implemented!!!")
