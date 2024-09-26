@@ -1,6 +1,5 @@
 import torch
 from torch import nn
-# import tinycudann as tcnn
 from xModel.nerfstudio_mlp import MLPWithHashEncoding, MLP
 import vren
 from einops import rearrange
@@ -50,40 +49,9 @@ class NGP(nn.Module):
             interpolation="Linear",
         )
 
-        # self.xyz_encoder = \
-        #     tcnn.NetworkWithInputEncoding(
-        #         n_input_dims=3, n_output_dims=16,
-        #         encoding_config={
-        #             "otype": "Grid",
-	    #             "type": "Hash",
-        #             "n_levels": L,
-        #             "n_features_per_level": F,
-        #             "log2_hashmap_size": log2_T,
-        #             "base_resolution": N_min,
-        #             "per_level_scale": b,
-        #             "interpolation": "Linear"
-        #         },
-        #         network_config={
-        #             "otype": "FullyFusedMLP",
-        #             "activation": "ReLU",
-        #             "output_activation": "None",
-        #             "n_neurons": 64,
-        #             "n_hidden_layers": 1,
-        #         }
-        #     )
-
         self.dir_encoder = SHEncoding(
             levels=4
         )
-        
-        # self.dir_encoder = \
-        #     tcnn.Encoding(
-        #         n_input_dims=3,
-        #         encoding_config={
-        #             "otype": "SphericalHarmonics",
-        #             "degree": 4,
-        #         },
-        #     )
 
         self.rgb_net = MLP(
             in_dim=32,
@@ -93,18 +61,6 @@ class NGP(nn.Module):
             activation=nn.ReLU(),
             out_activation=nn.Sigmoid(),
         )
-
-        # self.rgb_net = \
-        #     tcnn.Network(
-        #         n_input_dims=32, n_output_dims=3,
-        #         network_config={
-        #             "otype": "FullyFusedMLP",
-        #             "activation": "ReLU",
-        #             "output_activation": self.rgb_act,
-        #             "n_neurons": 64,
-        #             "n_hidden_layers": 2,
-        #         }
-        #     )
 
         if self.rgb_act == 'None': # rgb_net output is log-radiance
             for i in range(3): # independent tonemappers for r,g,b
@@ -117,17 +73,6 @@ class NGP(nn.Module):
                     out_activation=nn.Sigmoid(),
                 )
 
-                # tonemapper_net = \
-                #     tcnn.Network(
-                #         n_input_dims=1, n_output_dims=1,
-                #         network_config={
-                #             "otype": "FullyFusedMLP",
-                #             "activation": "ReLU",
-                #             "output_activation": "Sigmoid",
-                #             "n_neurons": 64,
-                #             "n_hidden_layers": 1,
-                #         }
-                #     )
                 setattr(self, f'tonemapper_net_{i}', tonemapper_net)
 
     def density(self, x, return_feat=False):
