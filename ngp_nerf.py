@@ -17,7 +17,7 @@ from xDataset.ngp_dataset.ray_utils import axisangle_to_R, get_rays
 # models
 from kornia.utils.grid import create_meshgrid3d
 
-from xModel.ngp import NGP
+from xModel.ngp_radiance import NGP
 from xModel.ngp_render import render, MAX_SAMPLES
 
 # optimizer, losses
@@ -70,7 +70,7 @@ class NeRFSystem(LightningModule):
                 p.requires_grad = False
 
         rgb_act = 'None' if self.hparams.use_exposure else 'Sigmoid'
-        self.model = NGP(scale=self.hparams.scale, rgb_act=rgb_act)
+        self.model = NGP(scale=self.hparams.scale, rgb_act=rgb_act, arch='mlp', act=hparams.act)
         G = self.model.grid_size
         self.model.register_buffer('density_grid',
             torch.zeros(self.model.cascades, G**3))
@@ -195,7 +195,8 @@ class NeRFSystem(LightningModule):
     def on_validation_start(self):
         torch.cuda.empty_cache()
         if not self.hparams.no_save_test:
-            self.val_dir = f'results/{self.hparams.dataset_name}/{self.hparams.exp_name}'
+            # self.val_dir = f'results/{self.hparams.dataset_name}/{self.hparams.exp_name}'
+            self.val_dir = os.path.join(self.logger.log_dir, "results")
             os.makedirs(self.val_dir, exist_ok=True)
 
     def validation_step(self, batch, batch_nb):
@@ -225,8 +226,8 @@ class NeRFSystem(LightningModule):
             rgb_pred = rearrange(results['rgb'].cpu().numpy(), '(h w) c -> h w c', h=h)
             rgb_pred = (rgb_pred*255).astype(np.uint8)
             depth = depth2img(rearrange(results['depth'].cpu().numpy(), '(h w) -> h w', h=h))
-            imageio.imsave(os.path.join(self.val_dir, f'{idx:03d}.png'), rgb_pred)
-            imageio.imsave(os.path.join(self.val_dir, f'{idx:03d}_d.png'), depth)
+            imageio.imsave(os.path.join(self.val_dir, f'{idx:03d}_rgb.png'), rgb_pred)
+            imageio.imsave(os.path.join(self.val_dir, f'{idx:03d}_depth.png'), depth)
 
         self.validation_step_outputs.append(logs)
 
@@ -260,9 +261,10 @@ if __name__ == '__main__':
 
     if hparams.val_only and (not hparams.ckpt_path):
         raise ValueError('You need to provide a @ckpt_path for validation!')
+    
     system = NeRFSystem(hparams)
-
-    ckpt_cb = ModelCheckpoint(dirpath=f'ckpts/{hparams.dataset_name}/{hparams.exp_name}',
+    
+    ckpt_cb = ModelCheckpoint(dirpath=hparams.ckpt_path,
                               filename='{epoch:d}',
                               save_weights_only=True,
                               every_n_epochs=hparams.num_epochs,
@@ -271,8 +273,9 @@ if __name__ == '__main__':
     
     callbacks = [ckpt_cb]
 
-    # save_dir=f"logs/{hparams.dataset_name}",
-    logger = TensorBoardLogger(save_dir=hparams.save_dir,
+    scene_name = os.path.basename(hparams.root_dir)
+    save_dir = os.path.join(hparams.save_dir, hparams.dataset_name, scene_name, hparams.act)
+    logger = TensorBoardLogger(save_dir=save_dir,
                                name=hparams.exp_name,
                                default_hp_metric=False)
 
@@ -284,15 +287,20 @@ if __name__ == '__main__':
                       accelerator='auto',
                       devices=1,
                       num_sanity_val_steps=-1 if hparams.val_only else 0,
-                      precision=16)
+                      precision=16
+                )
 
+   
     trainer.fit(system, ckpt_path=hparams.ckpt_path)
+    
+    print("system: ", system.logger.log_dir)
 
+    ckpt_path = os.path.join(system.logger.log_dir, 'checkpoints')
     if not hparams.val_only: # save slimmed ckpt for the last epoch
         ckpt_ = \
-            slim_ckpt(f'ckpts/{hparams.dataset_name}/{hparams.exp_name}/epoch={hparams.num_epochs-1}.ckpt',
+            slim_ckpt(os.path.join(ckpt_path, f"epoch={hparams.num_epochs-1}.ckpt"),
                       save_poses=hparams.optimize_ext)
-        torch.save(ckpt_, f'ckpts/{hparams.dataset_name}/{hparams.exp_name}/epoch={hparams.num_epochs-1}_slim.ckpt')
+        torch.save(ckpt_, os.path.join(ckpt_path, f"epoch={hparams.num_epochs-1}_slim.ckpt"))
 
     if (not hparams.no_save_test) and \
        hparams.dataset_name=='nsvf' and \

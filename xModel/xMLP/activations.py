@@ -12,7 +12,7 @@ class SincActivation(nn.Module):
         return torch.sin(torch.pi * x) / (torch.pi * x)
 
 class GaussianActivation(nn.Module):
-    def __init__(self, a=1., trainable=True):
+    def __init__(self, a=0.01, trainable=False):
         super().__init__()
         self.register_parameter('a', nn.Parameter(a*torch.ones(1), trainable))
 
@@ -67,9 +67,9 @@ class ExpSinActivation(nn.Module):
 
 # SIREN
 class SirenActivation(nn.Module):
-    def __init__(self, a=1., trainable=True):
+    def __init__(self, a=1., trainable=False):
         super().__init__()
-        self.omega_0 = 300.
+        self.omega_0 = 30.
         self.register_parameter('a', nn.Parameter(a*torch.ones(1), trainable))
 
     def forward(self, x):

@@ -1,6 +1,6 @@
 import torch
 from torch import nn
-from xModel.nerfstudio_mlp import MLPWithHashEncoding, MLP
+from xModel.ngp_model import MLPWithHashEncoding, MLP, NGPWithHashEncoding, NGP_MLP
 import vren
 from einops import rearrange
 from xModel.ngp_functions import TruncExp
@@ -11,7 +11,7 @@ from xPE.encodings import SHEncoding
 
 
 class NGP(nn.Module):
-    def __init__(self, scale, rgb_act='Sigmoid'):
+    def __init__(self, scale, rgb_act='Sigmoid', arch="mlp", act="relu"):
         super(NGP, self).__init__()
 
         self.rgb_act = rgb_act
@@ -34,46 +34,51 @@ class NGP(nn.Module):
         b = np.exp(np.log(2048*scale/N_min)/(L-1))
         print(f'GridEncoding: Nmin={N_min} b={b:.5f} F={F} T=2^{log2_T} L={L}')
 
-        self.xyz_encoder = MLPWithHashEncoding(
-            in_dim=3,
-            out_dim=16,
-            num_levels=L,
-            min_res=N_min,
-            features_per_level=F,
-            log2_hashmap_size=log2_T,
-            hash_init_scale=b,
-            num_layers=1,
-            layer_width=64,
-            activation=nn.ReLU(),
-            out_activation=None,
-            interpolation="Linear",
-        )
+        if arch == "mlp":
+            # MLPWithHashEncoding
+            self.xyz_encoder = NGPWithHashEncoding(
+                in_dim=3,
+                out_dim=16,
+                num_levels=L,
+                min_res=N_min,
+                features_per_level=F,
+                log2_hashmap_size=log2_T,
+                hash_init_scale=b,
+                num_layers=1,
+                layer_width=64,
+                activation=nn.ReLU(),
+                out_activation=None,
+                interpolation="Linear",
+                act=act
+            )
 
-        self.dir_encoder = SHEncoding(
-            levels=4
-        )
+            self.dir_encoder = SHEncoding(
+                levels=4
+            )
 
-        self.rgb_net = MLP(
-            in_dim=32,
-            out_dim=3,
-            num_layers=2,
-            layer_width=64,
-            activation=nn.ReLU(),
-            out_activation=nn.Sigmoid(),
-        )
+            # MLP
+            self.rgb_net = NGP_MLP(
+                in_dim=32,
+                out_dim=3,
+                num_layers=2,
+                layer_width=64,
+                activation=nn.ReLU(),
+                out_activation=nn.Sigmoid(),
+                act=act
+            )
 
-        if self.rgb_act == 'None': # rgb_net output is log-radiance
-            for i in range(3): # independent tonemappers for r,g,b
-                tonemapper_net = MLP(
-                    in_dim=1,
-                    out_dim=1,
-                    num_layers=1,
-                    layer_width=64,
-                    activation=nn.ReLU(),
-                    out_activation=nn.Sigmoid(),
-                )
+            if self.rgb_act == 'None': # rgb_net output is log-radiance
+                for i in range(3): # independent tonemappers for r,g,b
+                    tonemapper_net = MLP(
+                        in_dim=1,
+                        out_dim=1,
+                        num_layers=1,
+                        layer_width=64,
+                        activation=nn.ReLU(),
+                        out_activation=nn.Sigmoid(),
+                    )
 
-                setattr(self, f'tonemapper_net_{i}', tonemapper_net)
+                    setattr(self, f'tonemapper_net_{i}', tonemapper_net)
 
     def density(self, x, return_feat=False):
         """

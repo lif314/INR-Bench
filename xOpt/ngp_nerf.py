@@ -14,6 +14,15 @@ def get_ngp_nerf_opts():
                         help='use which split to train')
     parser.add_argument('--downsample', type=float, default=1.0,
                         help='downsample factor (<=1.0) for the images')
+    
+    parser.add_argument('--act', type=str, default='relu',
+                    choices=['fourier', 'hyper', 'bspline', 'siren', 'wire', 'incode',
+                                 'sine', 'sine_normal', 'sine_xavier', 'gabor-wavelet', 'learnable-sine',
+                                 'relu', 'prelu', 'selu', 'tanh',
+                                 'sigmoid', 'silu', 'softplus', 'elu',
+                                 'sinc', 'gaussian', 'quadratic',
+                                 'multi-quadratic', 'laplacian', 'super-gaussian', 'expsin'],
+                    help='network structure')
 
     # model parameters
     parser.add_argument('--scale', type=float, default=0.5,
@@ -37,7 +46,7 @@ def get_ngp_nerf_opts():
                         all_images: uniformly from all pixels of ALL images
                         same_image: uniformly from all pixels of a SAME image
                         ''')
-    parser.add_argument('--num_epochs', type=int, default=30,
+    parser.add_argument('--num_epochs', type=int, default=10,
                         help='number of training epochs')
     parser.add_argument('--num_gpus', type=int, default=1,
                         help='number of gpus')
@@ -62,6 +71,9 @@ def get_ngp_nerf_opts():
 
     # misc
     parser.add_argument('--save_dir', type=str, default='logs/ngp_nerf',
+                        help='experiment log dir')
+    
+    parser.add_argument('--val_dir', type=str, default='logs/ngp_nerf/scene/results',
                         help='experiment log dir')
     
     parser.add_argument('--exp_name', type=str, default='exp',
