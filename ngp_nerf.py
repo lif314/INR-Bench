@@ -70,7 +70,7 @@ class NeRFSystem(LightningModule):
                 p.requires_grad = False
 
         rgb_act = 'None' if self.hparams.use_exposure else 'Sigmoid'
-        self.model = NGP(scale=self.hparams.scale, rgb_act=rgb_act, arch='mlp', act=hparams.act)
+        self.model = NGP(scale=self.hparams.scale, rgb_act=rgb_act, arch=hparams.arch, act=hparams.act)
         G = self.model.grid_size
         self.model.register_buffer('density_grid',
             torch.zeros(self.model.cascades, G**3))
@@ -165,8 +165,9 @@ class NeRFSystem(LightningModule):
                                         self.train_dataset.img_wh)
 
     def training_step(self, batch, batch_nb):
-        if self.global_step%self.update_interval == 0:
-            self.model.update_density_grid(0.01*MAX_SAMPLES/3**0.5,
+        if self.global_step % self.update_interval == 0:
+            density_threshold = 0.01 * MAX_SAMPLES / 3**0.5
+            self.model.update_density_grid(density_threshold=density_threshold,
                                            warmup=self.global_step<self.warmup_steps,
                                            erode=self.hparams.dataset_name=='colmap')
 
@@ -274,7 +275,7 @@ if __name__ == '__main__':
     callbacks = [ckpt_cb]
 
     scene_name = os.path.basename(hparams.root_dir)
-    save_dir = os.path.join(hparams.save_dir, hparams.dataset_name, scene_name, hparams.act)
+    save_dir = os.path.join(hparams.save_dir, hparams.arch, hparams.dataset_name, scene_name, hparams.act)
     logger = TensorBoardLogger(save_dir=save_dir,
                                name=hparams.exp_name,
                                default_hp_metric=False)

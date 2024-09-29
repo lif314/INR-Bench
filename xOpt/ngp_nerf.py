@@ -15,13 +15,17 @@ def get_ngp_nerf_opts():
     parser.add_argument('--downsample', type=float, default=1.0,
                         help='downsample factor (<=1.0) for the images')
     
+    parser.add_argument('--arch', type=str, default='mlp',
+                    choices=['mlp', 'kan'],
+                    help='model structure')
+    
     parser.add_argument('--act', type=str, default='relu',
-                    choices=['fourier', 'hyper', 'bspline', 'siren', 'wire', 'incode',
-                                 'sine', 'sine_normal', 'sine_xavier', 'gabor-wavelet', 'learnable-sine',
-                                 'relu', 'prelu', 'selu', 'tanh',
-                                 'sigmoid', 'silu', 'softplus', 'elu',
-                                 'sinc', 'gaussian', 'quadratic',
-                                 'multi-quadratic', 'laplacian', 'super-gaussian', 'expsin'],
+                    choices=['fourier', 'chebyshev', 'rbf', 'grbf', 'hyper', 'bspline', 'siren', 'wire', 'incode',
+                            'sine', 'sine_normal', 'sine_xavier', 'gabor-wavelet', 'learnable-sine',
+                            'relu', 'prelu', 'selu', 'tanh',
+                            'sigmoid', 'silu', 'softplus', 'elu',
+                            'sinc', 'gaussian', 'quadratic',
+                            'multi-quadratic', 'laplacian', 'super-gaussian', 'expsin'],
                     help='network structure')
 
     # model parameters

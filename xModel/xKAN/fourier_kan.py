@@ -40,8 +40,8 @@ class FourierKANLayer(nn.Module):
         #This should be fused to avoid materializing memory
         c = torch.cos( k*xrshp )
         s = torch.sin( k*xrshp )
-        #We compute the interpolation of the various functions defined by their fourier coefficient for each input coordinates and we sum them 
-        y =  torch.sum( c*self.fouriercoeffs[0:1],(-2,-1)) 
+        # We compute the interpolation of the various functions defined by their fourier coefficient for each input coordinates and we sum them 
+        y =  torch.sum( c*self.fouriercoeffs[0:1],(-2,-1))
         y += torch.sum( s*self.fouriercoeffs[1:2],(-2,-1))
         if( self.addbias):
             y += self.bias
@@ -66,7 +66,7 @@ class Fourier_KAN(nn.Module):
     def __init__(
         self,
         layers_hidden: List[int],
-        grid_size: int = 8,
+        grid_size: int = 5,
         spline_order: int = 0, #  placeholder
     ) -> None:
         super().__init__()

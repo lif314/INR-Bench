@@ -1,6 +1,10 @@
 import torch
 from torch import nn
-from xModel.ngp_model import MLPWithHashEncoding, MLP, NGPWithHashEncoding, NGP_MLP
+from xModel.ngp_model import (
+    MLPWithHashEncoding, MLP,
+    NGPWithHashEncoding, NGP_MLP,
+    NGPKANWithHashEncoding, NGP_KAN)
+
 import vren
 from einops import rearrange
 from xModel.ngp_functions import TruncExp
@@ -79,6 +83,37 @@ class NGP(nn.Module):
                     )
 
                     setattr(self, f'tonemapper_net_{i}', tonemapper_net)
+        
+        elif arch == "kan":
+            self.xyz_encoder = NGPKANWithHashEncoding(
+                in_dim=3,
+                out_dim=16,
+                num_levels=L,
+                min_res=N_min,
+                features_per_level=F,
+                log2_hashmap_size=log2_T,
+                hash_init_scale=b,
+                num_layers=1,
+                layer_width=32, # 64
+                activation=nn.ReLU(),
+                out_activation=None,
+                interpolation="Linear",
+                act=act
+            )
+
+            self.dir_encoder = SHEncoding(
+                levels=4
+            )
+
+            self.rgb_net = NGP_KAN(
+                in_dim=32,
+                out_dim=3,
+                num_layers=1,
+                layer_width=32, # 64
+                activation=nn.ReLU(),
+                out_activation=nn.Sigmoid(),
+                act=act
+            )
 
     def density(self, x, return_feat=False):
         """
@@ -172,13 +207,23 @@ class NGP(nn.Module):
                                     device=self.density_grid.device)
             indices1 = vren.morton3D(coords1).long()
             # occupied cells
-            indices2 = torch.nonzero(self.density_grid[c]>density_threshold)[:, 0]
+            # indices2 = torch.nonzero(self.density_grid[c]>density_threshold)[:, 0]
+            indices2 = torch.nonzero(self.density_grid[c]>0)[:, 0]
             if len(indices2)>0:
                 rand_idx = torch.randint(len(indices2), (M,),
                                          device=self.density_grid.device)
                 indices2 = indices2[rand_idx]
             coords2 = vren.morton3D_invert(indices2.int())
-            # concatenate
+
+            # torch.Size([524288]) torch.Size([0]) torch.Size([524288, 3]) torch.Size([0, 3])
+            # print(indices1.shape, indices2.shape, coords1.shape, coords2.shape)
+            # # concatenate
+            # if indices2.numel() > 0 and coords2.numel() > 0:
+            #     cells += [(torch.cat([indices1, indices2]), torch.cat([coords1, coords2]))]
+            # else:
+            #     # cells += [(indices1, coords1)]
+            #     cells += [(None, None)]
+
             cells += [(torch.cat([indices1, indices2]), torch.cat([coords1, coords2]))]
 
         return cells
