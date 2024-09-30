@@ -72,6 +72,9 @@ def get_kan_layer(kan_basis_type='bspline'):
     elif kan_basis_type == 'bump':
         from xModel.xKAN.wav_kan import BumpKANLayer
         return BumpKANLayer
+    elif kan_basis_type == 'relu':
+        from xModel.xKAN.relu_kan import ReLUKANLayer
+        return ReLUKANLayer
     else:
         print("Not Implemented!!!")
 

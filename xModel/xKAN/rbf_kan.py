@@ -37,10 +37,12 @@ class RBFKANLayer(nn.Module):
        self.base_linear = nn.Linear(input_dim, output_dim) if use_base_update else None
 
    def forward(self, x):
+    #    print("x: ", x.shape)  # [B, N]
        ret = self.rbf_linear(x)
        if self.use_base_update:
            base = self.base_linear(self.base_activation(x))
            ret = ret + base
+    #    print("y: ", ret.shape) # [B, 3]
        return ret
 
 class RBF_KAN(nn.Module):
