@@ -75,6 +75,9 @@ def get_kan_layer(kan_basis_type='bspline'):
     elif kan_basis_type == 'relu':
         from xModel.xKAN.relu_kan import ReLUKANLayer
         return ReLUKANLayer
+    elif kan_basis_type == 'sine':
+        from xModel.xKAN.sine_kan import SineKANLayer
+        return SineKANLayer
     else:
         print("Not Implemented!!!")
 

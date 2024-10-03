@@ -108,7 +108,7 @@ class NGP(nn.Module):
             self.rgb_net = NGP_KAN(
                 in_dim=32,
                 out_dim=3,
-                num_layers=1,
+                num_layers=2,
                 layer_width=32, # 64
                 activation=nn.ReLU(),
                 out_activation=nn.Sigmoid(),
