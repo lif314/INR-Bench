@@ -21,7 +21,7 @@ def get_ngp_nerf_opts():
     
     parser.add_argument('--act', type=str, default='relu',
                     choices=['fourier', 'chebyshev', 'chebyshev2', 'dog', 'shannon', 
-                             'jacobi',
+                             'jacobi', 'bsrbf',
                              'rbf', 'grbf', 'hyper', 'bspline', 'siren', 'wire', 'incode',
                             'sine', 'sine_normal', 'sine_xavier', 'gabor-wavelet', 'learnable-sine',
                             'relu', 'prelu', 'selu', 'tanh',
