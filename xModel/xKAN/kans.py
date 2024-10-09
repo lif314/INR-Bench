@@ -84,7 +84,6 @@ def get_kan_layer(kan_basis_type='bspline'):
     else:
         print("Not Implemented!!!")
 
-from xPE import PosEncoding
 
 class KAN(nn.Module):
     def __init__(self,
@@ -95,23 +94,10 @@ class KAN(nn.Module):
                  input_grid_size=256,
                  hidden_grid_size=5,
                  output_grid_size=3,
-                 basis="fourier",
-                pos_encode_configs={'type': None}):
+                 basis="fourier"):
         super().__init__()
 
         KANLayer = get_kan_layer(kan_basis_type=basis)
-
-        self.pos_encode = pos_encode_configs['type']
-        if self.pos_encode in PosEncoding().encoding_dict.keys():
-            self.positional_encoding = PosEncoding(self.pos_encode).run(in_features=in_features, pos_encode_configs=pos_encode_configs)
-            in_features = self.positional_encoding.out_dim
-        elif self.pos_encode == None:
-            self.pos_encode = False
-        else:
-            assert "Invalid pos_encode. Choose from: [frequency, gaussian]"
-
-        if self.pos_encode:
-            print("PE Dim: ", self.positional_encoding.out_dim)
 
         self.net = []
        
@@ -125,23 +111,4 @@ class KAN(nn.Module):
         self.net = nn.Sequential(*self.net)
 
     def forward(self, x):
-        # Enables us to compute gradients w.r.t. coordinates
-        coords_org = x.clone().detach().requires_grad_(True)
-        coords = coords_org
-        
-        output = None
-        if x.dim() == 3:
-            coords = coords.squeeze(0)
-            if self.pos_encode:
-                coords = self.positional_encoding(coords)
-            output = self.net(coords).unsqueeze(0)
-        else:
-            if self.pos_encode:
-                coords = self.positional_encoding(coords)
-            output = self.net(coords)
-        
-        return {'model_in': coords_org, 'model_out':  output}
-        
-        # if self.pos_encode:
-        #     x = self.positional_encoding(x)
-        # return self.net(x)
+        return self.net(x)

@@ -1,16 +1,18 @@
-from opt import get_grad_opts
+from xOpt.poisson_recon import get_grad_opts
 
 # datasets
-from dataset import PossionDataset
+from xDataset.poisson_recon import PoissonDataset
+
 # metrics
-from metrics import mse, psnr
+from xMetric.common import mse
+from xMetric.image import psnr
 
-from train_grayimg import CoordSystem_Base, run_main
+from poisson_gray import BasePoissonCoordSystem, run_main
 
 
-class CoordSystem(CoordSystem_Base):
+class CoordSystem(BasePoissonCoordSystem):
     def setup(self, stage=None):
-        self.train_dataset = self.val_dataset = PossionDataset(type='grad', sidelength=self.hparams.img_wh[0],
+        self.train_dataset = self.val_dataset = PoissonDataset(type='grad', sidelength=self.hparams.img_wh[0],
                                              split='train')
     def training_step(self, batch, batch_idx):
         res = self(batch['uv'])
@@ -22,7 +24,6 @@ class CoordSystem(CoordSystem_Base):
         self.log('train/loss', loss, prog_bar=True)
         self.log('train/psnr', psnr_, prog_bar=True)
         return loss
-    
 
 if __name__ == '__main__':
     hparams = get_grad_opts()

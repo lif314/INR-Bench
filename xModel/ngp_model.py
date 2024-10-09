@@ -209,7 +209,7 @@ class NGP_MLP(nn.Module):
             x = self.out_activation(x)
         return x
     
-from xModel.kans import get_kan_layer
+from xModel.xKAN.kans import get_kan_layer
 
 class NGP_KAN(nn.Module):
     """Multilayer perceptron

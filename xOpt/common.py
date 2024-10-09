@@ -9,22 +9,36 @@ def get_opts_common(parser):
                         help='Model Arch')
     
     # MLP Activations
-    parser.add_argument('--mlp_act', type=str, default='relu',
-                        choices=['relu', 'ff', 'siren', 'siren_org', 
+    parser.add_argument('--act', type=str, default='relu',
+                        choices=[
+                                # MLP
+                                'relu', 'ff', 'siren', 'siren_org', 
                                  'gabor', 'bacon','gaussian', 'quadratic',
-                                'multi-quadratic','laplacian', 'super-gaussian', 'expsin'],
-                        help='network structure')
-    
-    # KAN Basis Functions
-    parser.add_argument('--kan_act', type=str, default='fourier',
-                        choices=['bspline','grbf', 'rbf', 'taylor',
+                                'multi-quadratic','laplacian', 'super-gaussian', 'expsin',
+                                # KAN
+                                'bspline','grbf', 'rbf', 'taylor',
                                  'fourier', 'fcn', 'fcn_interpo',
                                  'chebyshev', 'jacobi', 'bessel',
                                  'chebyshev2', 'finonacci', 'hermite',
                                  'legendre', 'gegenbauer', 'lucas',
                                  'laguerre', 'mexican_hat', 'morlet',
                                  'dog', 'meyer', 'shannon', 'bump'],
-                        help='KAN basis functions')
+                        help='network structure')
+    
+    parser.add_argument('--opt', type=str, default='adam',
+                        choices=['schedulefree', 'adam'],
+                        help='network structure')
+    
+    # # KAN Basis Functions
+    # parser.add_argument('--kan_act', type=str, default='fourier',
+    #                     choices=['bspline','grbf', 'rbf', 'taylor',
+    #                              'fourier', 'fcn', 'fcn_interpo',
+    #                              'chebyshev', 'jacobi', 'bessel',
+    #                              'chebyshev2', 'finonacci', 'hermite',
+    #                              'legendre', 'gegenbauer', 'lucas',
+    #                              'laguerre', 'mexican_hat', 'morlet',
+    #                              'dog', 'meyer', 'shannon', 'bump'],
+    #                     help='KAN basis functions')
     
     parser.add_argument('--pe_type', type=str, default='None',
                         choices=['NeRF', 'RFF'],

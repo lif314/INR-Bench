@@ -1,29 +1,31 @@
-import torch
-from einops import rearrange
-
-from opt import get_ct_opts
+import os
 
 # datasets
-from dataset import CTImageDataset
+from xDataset.ct_recon import CTImageDataset, radon
 from torch.utils.data import DataLoader
 
+# settings
+from xOpt.ct_recon import get_ct_opts
+
 # models
-from models import PE, MLP, KAN, Siren, GaborNet, MultiscaleBACON
+from xModel.INR import INR
 
 # metrics
-from metrics import mse, psnr
-from utils.data_utils import radon
-
-import matplotlib.pyplot as plt
+from xMetric.common import mse
+from xMetric.image import psnr
 
 # optimizer
 from torch.optim import Adam
 from torch.optim.lr_scheduler import CosineAnnealingLR
 
+# pytorch lightning
 from pytorch_lightning import LightningModule, Trainer, seed_everything
 from pytorch_lightning.callbacks import TQDMProgressBar, ModelSummary
 from pytorch_lightning.loggers import TensorBoardLogger
-import ipdb
+
+# viser
+import matplotlib.pyplot as plt
+
 seed_everything(42, workers=True)
 
 def get_learning_rate(optimizer):
@@ -38,66 +40,12 @@ class CoordSystem(LightningModule):
 
         self.validation_step_outputs = {}
 
-        if hparams.use_pe:
-            P = torch.cat([torch.eye(2)*2**i for i in range(10)], 1) # (2, 2*10)
-            self.pe = PE(P)
+        self.model = INR(hparams)
 
-        if hparams.arch in ['relu', 'gaussian', 'quadratic',
-                            'multi-quadratic', 'laplacian',
-                            'super-gaussian', 'expsin']:
-            kwargs = {'a': hparams.a, 'b': hparams.b}
-            act = hparams.arch
-            if hparams.use_pe:
-                n_in = self.pe.out_dim
-            else:
-                n_in = hparams.in_features
-            self.mlp = MLP(n_in=n_in, act=act, n_out=hparams.out_features,
-                           act_trainable=hparams.act_trainable,
-                           **kwargs)
-
-        elif hparams.arch == 'ff':
-            P = hparams.sc * torch.normal(torch.zeros(2, 256),
-                                        torch.ones(2, 256)) # (2, 256)
-            self.pe = PE(P)
-            self.mlp = MLP(n_in=self.pe.out_dim,
-                           n_out=hparams.out_features)
-
-        elif hparams.arch == 'siren':
-            self.mlp = Siren(first_omega_0=hparams.first_omega_0,
-                             hidden_omega_0=hparams.omega_0,
-                             outermost_linear=hparams.outermost_linear,
-                             hidden_layers=4,
-                             hidden_features=256,
-                             out_features=hparams.out_features)
-
-        elif hparams.arch == 'gabor':
-            self.mlp = GaborNet(input_scale=max(hparams.img_wh)/4, out_size=hparams.out_features)
-
-        elif hparams.arch == 'bacon':
-            self.mlp = MultiscaleBACON(
-                    frequency=[hparams.img_wh[0]//4, hparams.img_wh[1]//4], out_size=hparams.out_features)
-        
-        elif hparams.arch == 'kan':
-            if hparams.use_pe:
-                n_in = self.pe.out_dim
-            else:
-                n_in = hparams.in_features
-            self.mlp = KAN(in_features=n_in,
-                            hidden_features=hparams.hidden_features,
-                            hidden_layers=hparams.hidden_layers,
-                            out_features=hparams.out_features,
-                            input_grid_size=hparams.input_grid_size,
-                            hidden_grid_size=hparams.hidden_grid_size,
-                            output_grid_size=hparams.output_grid_size,
-                            basis=hparams.kan_basis
-                        )
-
-        print("Model: ", self.mlp)
+        print("Model: ", self.model)
 
     def forward(self, x):
-        if hparams.use_pe or hparams.arch=='ff':
-            x = self.pe(x)
-        return self.mlp(x)
+        return self.model(x)
         
     def setup(self, stage=None):
         self.dataset = CTImageDataset(hparams.image_path,
@@ -121,7 +69,7 @@ class CoordSystem(LightningModule):
                           pin_memory=True)
 
     def configure_optimizers(self):
-        self.opt = Adam(self.mlp.parameters(), lr=self.hparams.lr)
+        self.opt = Adam(self.model.parameters(), lr=self.hparams.lr)
         scheduler = CosineAnnealingLR(self.opt, hparams.num_epochs, hparams.lr/1e2)
 
         return [self.opt], [scheduler]
@@ -218,10 +166,10 @@ if __name__ == '__main__':
     model_summary = ModelSummary(max_depth=-1)
     callbacks = [pbar, model_summary]
 
-    logger = TensorBoardLogger(save_dir=hparams.save_dir,
-                               name=hparams.exp_name,
+    logger = TensorBoardLogger(save_dir=os.path.join(hparams.save_dir, hparams.arch),
+                               name=hparams.act,
                                default_hp_metric=False)
-
+    
     trainer = Trainer(max_epochs=hparams.num_epochs,
                       callbacks=callbacks,
                       logger=logger,

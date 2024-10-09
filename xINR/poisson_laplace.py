@@ -1,16 +1,17 @@
-from opt import get_laplace_opts
+from xOpt.poisson_recon import get_laplace_opts
 
 # datasets
-from dataset import PossionDataset
+from xDataset.poisson_recon import PoissonDataset
 
 # metrics
-from metrics import mse, psnr
+from xMetric.common import mse
+from xMetric.image import psnr
 
-from train_grayimg import CoordSystem_Base, run_main
+from poisson_gray import BasePoissonCoordSystem, run_main
 
-class CoordSystem(CoordSystem_Base):
+class CoordSystem(BasePoissonCoordSystem):
     def setup(self, stage=None):
-        self.train_dataset = self.val_dataset = PossionDataset(type='laplace', sidelength=self.hparams.img_wh[0],
+        self.train_dataset = self.val_dataset = PoissonDataset(type='laplace', sidelength=self.hparams.img_wh[0],
                                              split='train')
     def training_step(self, batch, batch_idx):
         res = self(batch['uv'])

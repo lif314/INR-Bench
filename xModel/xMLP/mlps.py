@@ -1,10 +1,6 @@
 from torch import nn
 from xModel.xMLP.weight_init import *
 from xModel.xMLP.activations import *
-from xPE import PosEncoding
-
-# usually used in NeRF (3D task)
-# from xPE import encodings as encoding
 
 class MLP(nn.Module):
     def __init__(self,
@@ -15,7 +11,6 @@ class MLP(nn.Module):
                  act='relu',
                  act_trainable=False,
                  outermost_linear=True,
-                 pos_encode_configs={'type': None},
                  **kwargs):
         super().__init__()
 
@@ -46,50 +41,6 @@ class MLP(nn.Module):
 
         self.weight_init = nl_weight_init
 
-        # self.pos_encode = True
-        # self.positional_encoding = encoding.NeRFEncoding(
-        #     in_dim=in_features,
-        #     num_frequencies=11,
-        #     min_freq_exp=0,
-        #     max_freq_exp=6,
-        #     include_input=True
-        # )
-
-        # self.positional_encoding = encoding.RFFEncoding(
-        #     in_dim=in_features,
-        #     num_frequencies=8,
-        #     scale=10
-        # )
-
-        # in_dim must 3
-        # self.positional_encoding = encoding.HashEncoding(
-        #     num_levels=8,
-        #     min_res=2,
-        #     max_res=128,
-        #     log2_hashmap_size=4,
-        #     features_per_level=3,
-        #     hash_init_scale=0.001
-        # )
-
-        # Direction input should have three dimensions
-        # self.positional_encoding = encoding.SHEncoding(
-        #     levels=4
-        # )
-
-        # in_features = self.positional_encoding.get_out_dim()
-
-        self.pos_encode = pos_encode_configs['type']
-        if self.pos_encode in PosEncoding().encoding_dict.keys():
-            self.positional_encoding = PosEncoding(self.pos_encode).run(in_features=in_features, pos_encode_configs=pos_encode_configs)
-            in_features = self.positional_encoding.out_dim
-        elif self.pos_encode == None:
-            self.pos_encode = False
-        else:
-            assert "Invalid pos_encode. Choose from: [frequency, gaussian]"
-
-        if self.pos_encode:
-            print("PE Dim: ", self.positional_encoding.out_dim)
-
         self.net = []
         self.net.append(MetaSequential(
             BatchLinear(in_features, hidden_features), nl
@@ -115,25 +66,5 @@ class MLP(nn.Module):
             self.net[0].apply(first_layer_init)
 
     def forward(self, x):
-        # Enables us to compute gradients w.r.t. coordinates
-        coords_org = x.clone().detach().requires_grad_(True)
-        coords = coords_org
-        
-        output = None
-        if x.dim() == 3:
-            coords = coords.squeeze(0)
-            if self.pos_encode:
-                coords = self.positional_encoding(coords)
-            output = self.net(coords).unsqueeze(0)
-        else:
-            if self.pos_encode:
-                coords = self.positional_encoding(coords)
-            output = self.net(coords)
-        
-        return {'model_in': coords_org, 'model_out':  output}
-
-
-        # if self.pos_encode:
-        #     x = self.positional_encoding(x)
-        # return self.net(x)
+        return self.net(x)
     

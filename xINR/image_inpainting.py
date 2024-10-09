@@ -1,25 +1,31 @@
 import torch
 from einops import rearrange
-
-from opt import get_inpainting_opts
+import os
 
 # datasets
-from dataset import InpaintingDataset
+from xDataset.image_inpainting import InpaintingDataset
 from torch.utils.data import DataLoader
 
+# settings
+from xOpt.image_inpainting import get_inpainting_opts
+
 # models
-from models import PE, MLP, KAN, Siren, GaborNet, MultiscaleBACON
+from xModel.xMLP.mlps import MLP
+from xModel.xKAN.kans import KAN
 
 # metrics
-from metrics import mse, psnr
+from xMetric.common import mse
+from xMetric.image import psnr
 
 # optimizer
 from torch.optim import Adam
 from torch.optim.lr_scheduler import CosineAnnealingLR
 
+# pytorch lightning
 from pytorch_lightning import LightningModule, Trainer, seed_everything
 from pytorch_lightning.callbacks import TQDMProgressBar, ModelSummary
 from pytorch_lightning.loggers import TensorBoardLogger
+
 seed_everything(42, workers=True)
 
 def get_learning_rate(optimizer):
@@ -34,69 +40,49 @@ class CoordSystem(LightningModule):
 
         self.validation_step_outputs = []
 
-        if hparams.use_pe:
-            P = torch.cat([torch.eye(2)*2**i for i in range(10)], 1) # (2, 2*10)
-            self.pe = PE(P)
+        # Positional Encoding
+        if hparams.pe_type == "None":
+            pos_encode_configs = {'type': None}
+        elif hparams.pe_type == "NeRF":
+            pos_encode_configs = {'type':'frequency',
+                                  'use_nyquist': True,
+                                  'mapping_input': hparams.batch_size,
+                                  'num_frequencies': hparams.num_frequencies}
+        elif hparams.pe_type == "RFF":
+            pos_encode_configs = {'type':'gaussian',
+                                  'scale_B': hparams.ffn_scale,
+                                  'mapping_input': hparams.mapping_input}
 
-        if hparams.arch in ['relu', 'gaussian', 'quadratic',
-                            'multi-quadratic', 'laplacian',
-                            'super-gaussian', 'expsin']:
+        # Model
+        if hparams.arch == "mlp":
             kwargs = {'a': hparams.a, 'b': hparams.b}
-            act = hparams.arch
-            if hparams.use_pe:
-                n_in = self.pe.out_dim
-            else:
-                n_in = hparams.in_features
-            self.mlp = MLP(n_in=n_in, act=act, n_out=hparams.out_features,
-                           act_trainable=hparams.act_trainable,
-                           **kwargs)
 
-        elif hparams.arch == 'ff':
-            P = hparams.sc * torch.normal(torch.zeros(2, 256),
-                                        torch.ones(2, 256)) # (2, 256)
-            self.pe = PE(P)
-            self.mlp = MLP(n_in=self.pe.out_dim,
-                           n_out=hparams.out_features)
-
-        elif hparams.arch == 'siren':
-            self.mlp = KAN(in_features=n_in,
-                            hidden_features=hparams.hidden_features,
-                            hidden_layers=hparams.hidden_layers,
+            self.model = MLP(in_features=hparams.in_features,
                             out_features=hparams.out_features,
-                            input_grid_size=hparams.input_grid_size,
-                            hidden_grid_size=hparams.hidden_grid_size,
-                            output_grid_size=hparams.output_grid_size,
-                            basis=hparams.kan_basis
+                            hidden_layers=4,
+                            hidden_features=256,
+                            act=hparams.act,
+                            pos_encode_configs=pos_encode_configs,
+                            act_trainable=hparams.act_trainable,
+                            outermost_linear=True,
+                            **kwargs
                         )
-
-
-        elif hparams.arch == 'gabor':
-            self.mlp = GaborNet(input_scale=max(hparams.img_wh)/4, out_size=hparams.out_features)
-
-        elif hparams.arch == 'bacon':
-            self.mlp = MultiscaleBACON(
-                    frequency=[hparams.img_wh[0]//4, hparams.img_wh[1]//4], out_size=hparams.out_features)
-        
         elif hparams.arch == 'kan':
-            if hparams.use_pe:
-                n_in = self.pe.out_dim
-            else:
-                n_in = hparams.in_features
-            self.mlp = KAN(in_features=n_in,
+            self.model = KAN(in_features=hparams.in_features,
                             hidden_features=hparams.hidden_features,
                             hidden_layers=hparams.hidden_layers,
                             out_features=hparams.out_features,
                             input_grid_size=hparams.input_grid_size,
                             hidden_grid_size=hparams.hidden_grid_size,
                             output_grid_size=hparams.output_grid_size,
-                            basis=hparams.kan_basis
+                            basis=hparams.act,
+                            pos_encode_configs= pos_encode_configs
                         )
-        print("Model: ", self.mlp)
+
+        print("Model: ", self.model)
 
     def forward(self, x):
-        if hparams.use_pe or hparams.arch=='ff':
-            x = self.pe(x)
-        return self.mlp(x)
+        return self.model(x)
         
     def setup(self, stage=None):
         self.train_dataset = InpaintingDataset(hparams.image_path,
@@ -125,8 +111,7 @@ class CoordSystem(LightningModule):
                           pin_memory=True)
 
     def configure_optimizers(self):
-        self.opt = Adam(self.mlp.parameters(), lr=self.hparams.lr)
-        # scheduler = CosineAnnealingLR(self.opt, hparams.num_epochs, hparams.lr/1e2)
+        self.opt = Adam(self.model.parameters(), lr=self.hparams.lr)
         scheduler = CosineAnnealingLR(self.opt, 5000, hparams.lr/1e2)
 
         return [self.opt] , [scheduler]
@@ -195,8 +180,8 @@ if __name__ == '__main__':
     model_summary = ModelSummary(max_depth=-1)
     callbacks = [pbar, model_summary]
 
-    logger = TensorBoardLogger(save_dir=hparams.save_dir,
-                               name=hparams.exp_name,
+    logger = TensorBoardLogger(save_dir=os.path.join(hparams.save_dir, hparams.arch),
+                               name=hparams.act,
                                default_hp_metric=False)
 
     trainer = Trainer(max_epochs=hparams.num_epochs,

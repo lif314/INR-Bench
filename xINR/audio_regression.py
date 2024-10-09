@@ -1,33 +1,39 @@
 import torch
+import os
 
+# datasets
 from xDataset.audio import AudioDataset
-from xOpt.audio import get_audio_opts
 from torch.utils.data import DataLoader
 
+# settings
+from xOpt.audio import get_audio_opts
+
 # models
-# from models import PE, MLP, KAN, Siren, GaborNet, MultiscaleBACON
-from xMLP.mlps import MLP
+from xModel.INR import INR
 
 # metrics
-from metrics import mse, calc_snr, compute_log_distortion
-
+from xMetric.common import mse
+from xMetric.audio import calc_snr, compute_log_distortion
 
 # optimizer
 from torch.optim import Adam
 from torch.optim.lr_scheduler import CosineAnnealingLR
+import schedulefree
 
-import matplotlib.pyplot as plt
-
+# pytorch lightning
 from pytorch_lightning import LightningModule, Trainer, seed_everything
 from pytorch_lightning.callbacks import TQDMProgressBar, ModelSummary
 from pytorch_lightning.loggers import TensorBoardLogger
+
+# viser
+import matplotlib.pyplot as plt
+
 
 seed_everything(42, workers=True)
 
 def get_learning_rate(optimizer):
     for param_group in optimizer.param_groups:
         return param_group['lr']
-
 
 class CoordSystem(LightningModule):
     def __init__(self, hparams):
@@ -36,54 +42,7 @@ class CoordSystem(LightningModule):
 
         self.validation_step_outputs = []
 
-        if hparams.arch in ['relu', 'gaussian', 'quadratic',
-                            'multi-quadratic', 'laplacian',
-                            'super-gaussian', 'expsin']:
-            kwargs = {'a': hparams.a, 'b': hparams.b}
-
-            self.model = MLP(in_features=hparams.in_features,
-                           out_features=hparams.out_features,
-                           hidden_layers=4,
-                           hidden_features=256,
-                           act=hparams.arch,
-                           pos_encode_configs={'type': None},
-                           act_trainable=hparams.act_trainable,
-                           outermost_linear=True,
-                           **kwargs
-                        )
-
-        # elif hparams.arch == 'siren':
-        #     self.mlp = Siren(first_omega_0=hparams.first_omega_0,
-        #                      hidden_omega_0=hparams.omega_0,
-        #                      outermost_linear=hparams.outermost_linear,
-        #                      hidden_layers=4,
-        #                      hidden_features=256,
-        #                      out_features=hparams.out_features)
-
-
-        # elif hparams.arch == 'gabor':
-        #     self.mlp = GaborNet(in_size=1,
-        #                         input_scale=max(hparams.img_wh)/4, 
-        #                         out_size=hparams.out_features)
-
-        # elif hparams.arch == 'bacon':
-        #     self.mlp = MultiscaleBACON(
-        #             frequency=[hparams.img_wh[0]//4, hparams.img_wh[1]//4], out_size=hparams.out_features)
-        
-        # elif hparams.arch == 'kan':
-        #     if hparams.use_pe:
-        #         n_in = self.pe.out_dim
-        #     else:
-        #         n_in = hparams.in_features
-        #     self.mlp = KAN(in_features=n_in,
-        #                     hidden_features=hparams.hidden_features,
-        #                     hidden_layers=hparams.hidden_layers,
-        #                     out_features=hparams.out_features,
-        #                     input_grid_size=hparams.input_grid_size,
-        #                     hidden_grid_size=hparams.hidden_grid_size,
-        #                     output_grid_size=hparams.output_grid_size,
-        #                     basis=hparams.kan_basis
-        #                 )
+        self.model = INR(hparams)
 
         print("Model: ", self.model)
 
@@ -108,10 +67,11 @@ class CoordSystem(LightningModule):
                           pin_memory=True)
 
     def configure_optimizers(self):
-        self.opt = Adam(self.mlp.parameters(), lr=self.hparams.lr)
-        scheduler = CosineAnnealingLR(self.opt, hparams.num_epochs, hparams.lr/1e2)
+        self.opt = schedulefree.AdamWScheduleFree(self.model.parameters(), lr=self.hparams.lr)
+        # self.opt = Adam(self.model.parameters(), lr=self.hparams.lr)
+        # scheduler = CosineAnnealingLR(self.opt, hparams.num_epochs, hparams.lr/1e2)
 
-        return [self.opt], [scheduler]
+        return [self.opt] #, [scheduler]
 
     def training_step(self, batch, batch_idx):
         a_pred = self(batch['t'])['model_out']
@@ -144,7 +104,6 @@ class CoordSystem(LightningModule):
 
     def on_validation_epoch_end(self):
         mean_loss = torch.cat([x['val_loss'] for x in self.validation_step_outputs]).mean()
-        # mean_psnr = -10*torch.log10(mean_loss)
         a_gt = torch.cat([x['a_gt'] for x in self.validation_step_outputs])
         a_pred = torch.cat([x['a_pred'] for x in self.validation_step_outputs])
         
@@ -167,7 +126,6 @@ class CoordSystem(LightningModule):
         
         self.validation_step_outputs.clear()  # free memory
 
-
 if __name__ == '__main__':
     hparams = get_audio_opts()
     system = CoordSystem(hparams)
@@ -176,8 +134,8 @@ if __name__ == '__main__':
     model_summary = ModelSummary(max_depth=-1)
     callbacks = [pbar, model_summary]
 
-    logger = TensorBoardLogger(save_dir=hparams.save_dir,
-                               name=hparams.exp_name,
+    logger = TensorBoardLogger(save_dir=os.path.join(hparams.save_dir, hparams.arch),
+                               name=hparams.act,
                                default_hp_metric=False)
 
     trainer = Trainer(max_epochs=hparams.num_epochs,

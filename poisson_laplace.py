@@ -7,11 +7,12 @@ from xDataset.poisson_recon import PoissonDataset
 from xMetric.common import mse
 from xMetric.image import psnr
 
-from poisson_gray import CoordSystem_Base, run_main
+from poisson_gray import BasePoissonCoordSystem
+from base_coord_system import run_main
 
-class CoordSystem(CoordSystem_Base):
+class CoordSystem(BasePoissonCoordSystem):
     def setup(self, stage=None):
-        self.train_dataset = self.val_dataset = PoissonDataset(type='laplace', sidelength=self.hparams.img_wh[0],
+        self.dataset = PoissonDataset(type='laplace', sidelength=self.hparams.img_wh[0],
                                              split='train')
     def training_step(self, batch, batch_idx):
         res = self(batch['uv'])
