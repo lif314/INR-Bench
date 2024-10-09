@@ -16,10 +16,16 @@ def get_denoising_opts():
     parser.set_defaults(omega_0=30.)
     parser.set_defaults(outermost_linear=True)
 
-    parser.set_defaults(img_wh=[510, 288]) # [2040, 1152] / 4, DIV2K Dataset
     parser.set_defaults(batch_size=8192*2)
     parser.set_defaults(save_dir='logs/image_denoising')
-    parser.add_argument('--image_path', type=str, default='data/denoising/0055.png',
+
+    # Create a noisy image using realistic sensor measurement
+        # tau = photon_tau # Photon noise
+        # noise_snr = noise_snr # Readout noise
+    parser.add_argument('--photon_tau', type=float, default=4e1)
+    parser.add_argument('--noise_snr', type=float, default=2)
+    
+    parser.add_argument('--data_path', type=str, default='data/image_denoising/0055.png',
                         help='path to the image to reconstruct')
    
     return parser.parse_args()

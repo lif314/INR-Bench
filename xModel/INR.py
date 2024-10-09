@@ -8,14 +8,14 @@ class INR(nn.Module):
         super().__init__()
 
         # Positional Encoding
-        if hparams.pe_type == "None":
+        if hparams.pe == "None":
             pos_encode_configs = {'type': None}
-        elif hparams.pe_type == "NeRF":
+        elif hparams.pe == "NeRF":
             pos_encode_configs = {'type':'frequency',
                                   'use_nyquist': True,
                                   'mapping_input': hparams.batch_size,
                                   'num_frequencies': hparams.num_frequencies}
-        elif hparams.pe_type == "RFF":
+        elif hparams.pe == "RFF":
             pos_encode_configs = {'type':'gaussian',
                                   'scale_B': hparams.ffn_scale,
                                   'mapping_input': hparams.mapping_input}
@@ -39,8 +39,8 @@ class INR(nn.Module):
 
             self.net = MLP(in_features=in_features,
                             out_features=hparams.out_features,
-                            hidden_layers=4,
-                            hidden_features=256,
+                            hidden_layers=hparams.mlp_hidden_layers,
+                            hidden_features=hparams.mlp_hidden_features,
                             act=hparams.act,
                             act_trainable=hparams.act_trainable,
                             outermost_linear=True,
@@ -48,8 +48,8 @@ class INR(nn.Module):
                         )
         elif hparams.arch == 'kan':
             self.net = KAN(in_features=in_features,
-                            hidden_features=hparams.hidden_features,
-                            hidden_layers=hparams.hidden_layers,
+                            hidden_features=hparams.kan_hidden_features,
+                            hidden_layers=hparams.kan_hidden_layers,
                             out_features=hparams.out_features,
                             input_grid_size=hparams.input_grid_size,
                             hidden_grid_size=hparams.hidden_grid_size,

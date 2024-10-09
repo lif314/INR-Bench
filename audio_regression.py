@@ -18,7 +18,7 @@ from base_coord_system import BaseCoordSystem, run_main
 
 class AudioCoordSystem(BaseCoordSystem):
     def setup(self, stage=None):
-        self.dataset = AudioDataset(wav_path=hparams.wav_path)
+        self.dataset = AudioDataset(wav_path=hparams.data_path)
 
     def training_step(self, batch, batch_idx):
         a_pred = self(batch['t'])['model_out']

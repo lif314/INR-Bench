@@ -7,8 +7,8 @@ import imageio
 import torch
 
 class RGBImageDataset(Dataset):
-    def __init__(self, image_path: str, img_wh: Tuple[int, int], split: str):
-        image = imageio.imread(image_path)[..., :3]/255.
+    def __init__(self, image_path: str, img_wh: Tuple[int, int]):
+        image = imageio.imread(image_path)[..., :3] / 255.
         image = cv2.resize(image, img_wh)
         # image = np.load('images/data_2d_text.npz')['test_data'][6]/255.
 

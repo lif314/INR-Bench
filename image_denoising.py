@@ -15,9 +15,12 @@ from base_coord_system import BaseCoordSystem, run_main
 
 class CoordSystem(BaseCoordSystem):
     def setup(self, stage=None):
-        self.dataset = DenoiseImageDataset(hparams.image_path,
-                                                 hparams.img_wh)
-        
+        self.dataset = DenoiseImageDataset(image_path=hparams.data_path,
+                                           photon_tau=hparams.photon_tau,
+                                           noise_snr=hparams.noise_snr
+                                        )
+
+        self.img_wh = self.dataset.img_wh
     def training_step(self, batch, batch_idx):
         rgb_pred = self(batch['uv'])['model_out']
 
@@ -66,17 +69,17 @@ class CoordSystem(BaseCoordSystem):
 
         noise_gt = torch.cat([x['gt_noise'] for x in self.validation_step_outputs])
         noise_gt = rearrange(noise_gt, '(h w) c -> c h w',
-                           h=hparams.img_wh[1],
-                           w=hparams.img_wh[0])
+                           h=self.img_wh[1],
+                           w=self.img_wh[0])
         rgb_pred = torch.cat([x['rgb_pred'] for x in self.validation_step_outputs])
         rgb_pred = rearrange(rgb_pred, '(h w) c -> c h w',
-                             h=hparams.img_wh[1],
-                             w=hparams.img_wh[0])
+                             h=self.img_wh[1],
+                             w=self.img_wh[0])
         
         rgb_gt = torch.cat([x['gt_rgb'] for x in self.validation_step_outputs])
         rgb_gt = rearrange(rgb_gt, '(h w) c -> c h w',
-                             h=hparams.img_wh[1],
-                             w=hparams.img_wh[0])
+                             h=self.img_wh[1],
+                             w=self.img_wh[0])
 
         im_noisy = (noise_gt - noise_gt.min()) / (noise_gt.max() - noise_gt.min())
         im_denoised = (rgb_pred - rgb_pred.min()) / (rgb_pred.max() - rgb_pred.min()) # [3, H, W]

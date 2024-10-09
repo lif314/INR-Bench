@@ -16,7 +16,7 @@ def get_rgb_opts():
     parser.set_defaults(omega_0=30.)
     parser.set_defaults(outermost_linear=True)
 
-    parser.add_argument('--image_path', type=str, default='data/uv_reg/fox.jpg',
+    parser.add_argument('--data_path', type=str, default='data/image_regression/00.jpg',
                         help='path to the image to reconstruct')
     
     return parser.parse_args()

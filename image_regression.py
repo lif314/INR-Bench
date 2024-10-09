@@ -13,11 +13,10 @@ from xMetric.image import psnr
 
 from base_coord_system import BaseCoordSystem, run_main
 
-class CoordSystem(BaseCoordSystem):
+class ImgRegCoordSystem(BaseCoordSystem):
     def setup(self, stage=None):
-        self.dataset = RGBImageDataset(hparams.image_path,
-                                          hparams.img_wh,
-                                          'train')
+        self.dataset = RGBImageDataset(hparams.data_path,
+                                       hparams.img_wh)
 
     def training_step(self, batch, batch_idx):
         rgb_pred = self(batch['uv'])['model_out']
@@ -38,19 +37,13 @@ class CoordSystem(BaseCoordSystem):
     def validation_step(self, batch, batch_idx):
         rgb_pred = self(batch['uv'])['model_out']
 
-        if hparams.arch=='bacon':
-            loss = mse(rgb_pred[-1], batch['rgb'], reduction='none')
-        else:
-            loss = mse(rgb_pred, batch['rgb'], reduction='none')
+        loss = mse(rgb_pred, batch['rgb'], reduction='none')
 
         log = {'val_loss': loss,
-               'rgb_gt': batch['rgb']}
-
-        if hparams.arch=='bacon':
-            log['rgb_pred'] = rgb_pred[-1]
-        else:
-            log['rgb_pred'] = rgb_pred
-
+               'rgb_gt': batch['rgb'],
+               'rgb_pred': rgb_pred
+            }
+        
         self.validation_step_outputs.append(log)
 
     def on_validation_epoch_end(self):
@@ -77,5 +70,5 @@ class CoordSystem(BaseCoordSystem):
 
 if __name__ == '__main__':
     hparams = get_rgb_opts()
-    system = CoordSystem(hparams)
+    system = ImgRegCoordSystem(hparams)
     run_main(system, hparams)

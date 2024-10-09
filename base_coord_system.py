@@ -12,11 +12,6 @@ from pytorch_lightning import LightningModule, Trainer, seed_everything
 from pytorch_lightning.callbacks import TQDMProgressBar, ModelSummary
 from pytorch_lightning.loggers import TensorBoardLogger
 
-
-def get_learning_rate(optimizer):
-    for param_group in optimizer.param_groups:
-        return param_group['lr']
-
 class BaseCoordSystem(LightningModule, abc.ABC):
     def __init__(self, hparams):
         super().__init__()
@@ -62,6 +57,7 @@ class BaseCoordSystem(LightningModule, abc.ABC):
             scheduler = CosineAnnealingLR(self.opt, self.hparams.num_epochs, self.hparams.lr/1e2)
 
             return [self.opt] , [scheduler]
+        
         elif self.hparams.opt == "schedulefree":
             import schedulefree
 
@@ -88,7 +84,7 @@ def run_main(system, hparams):
     callbacks = [pbar, model_summary]
 
     logger = TensorBoardLogger(save_dir=os.path.join(hparams.save_dir, hparams.arch),
-                               name=hparams.act,
+                               name=hparams.act if hparams.exp_name == 'None' else hparams.exp_name,
                                default_hp_metric=False)
 
     trainer = Trainer(max_epochs=hparams.num_epochs,

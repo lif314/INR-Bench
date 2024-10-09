@@ -17,7 +17,7 @@ def get_audio_opts():
     # siren
     parser.set_defaults(first_omega_0=3000.)
 
-    parser.add_argument('--wav_path', type=str, default='data/audio/gt_bach.wav',
+    parser.add_argument('--data_path', type=str, default='data/audio_regression/siren_bach.wav',
                         help='path to the image to reconstruct')
    
     return parser.parse_args()
