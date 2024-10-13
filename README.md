@@ -1,6 +1,6 @@
 
 <p align="center">
-  <h1 align="center"><sup></sup>Benchmarking  Coordinate-MLPs and Coordinate-KANs for Implicit Neural Representations: A Neural Kernel Theory Perspective</h1>
+  <h1 align="center"><sup></sup>Benchmarking  Coordinate-MLPs and Coordinate-KANs for Implicit Neural Representations: A Neural Tangent Kernel Perspective</h1>
 
   <h3 align="center"><a href="https://github.com/lif314/UINRs-Solver">🌐Project page (comming soon)</a> | <a href="https://github.com/lif314/UINRs-Solver">📝Paper (comming soon)</a></h3>
   <div align="center"></div>
