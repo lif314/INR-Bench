@@ -1,5 +1,5 @@
 import argparse
-from xOpt.common import get_opts_common
+from xConfig.common import get_opts_common
 
 def get_rgb_opts():
     parser = argparse.ArgumentParser()
@@ -11,9 +11,6 @@ def get_rgb_opts():
     parser.set_defaults(output_grid_size=8)
     parser.set_defaults(img_wh=[512, 512])
     parser.set_defaults(save_dir='logs/image_regression')
-    # siren
-    parser.set_defaults(first_omega_0=30.)
-    parser.set_defaults(omega_0=30.)
     parser.set_defaults(outermost_linear=True)
 
     parser.add_argument('--data_path', type=str, default='data/image_regression/00.jpg',

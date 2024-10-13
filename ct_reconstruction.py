@@ -2,7 +2,7 @@
 from xDataset.ct_recon import CTImageDataset, radon
 
 # settings
-from xOpt.ct_recon import get_ct_opts
+from xConfig.ct_recon import get_ct_opts
 
 # metrics
 from xMetric.common import mse
@@ -13,9 +13,9 @@ import matplotlib.pyplot as plt
 
 from base_coord_system import BaseCoordSystem, run_main
 
-class CoordSystem(BaseCoordSystem):
+class CTCoordSystem(BaseCoordSystem):
     def setup(self, stage=None):
-        self.dataset = CTImageDataset(hparams.image_path,
+        self.dataset = CTImageDataset(hparams.data_path,
                                       proj=hparams.proj)
 
         # data settings
@@ -107,5 +107,5 @@ class CoordSystem(BaseCoordSystem):
 
 if __name__ == '__main__':
     hparams = get_ct_opts()
-    system = CoordSystem(hparams)
+    system = CTCoordSystem(hparams)
     run_main(system, hparams)

@@ -1,7 +1,7 @@
 import torch.nn as nn
 from xPE import PosEncoding
-from xModel.xMLP.mlps import MLP
-from xModel.xKAN.kans import KAN
+from xModel.xMLP.mlps import CoordinateMLP
+from xModel.xKAN.kans import CoordinateKAN
 
 class INR(nn.Module):
     def __init__(self, hparams):
@@ -35,29 +35,42 @@ class INR(nn.Module):
 
         # Model
         if hparams.arch == "mlp":
-            kwargs = {'a': hparams.a, 'b': hparams.b}
+            kwargs = {'a': hparams.a, 'b': hparams.b, 'sine_w0': hparams.sine_w0}
 
-            self.net = MLP(in_features=in_features,
+            if hparams.act == "mfn":
+                pass
+            elif hparams.act == "bacon":
+                pass
+            else:
+                self.net = CoordinateMLP(in_features=in_features,
                             out_features=hparams.out_features,
                             hidden_layers=hparams.mlp_hidden_layers,
                             hidden_features=hparams.mlp_hidden_features,
                             act=hparams.act,
                             act_trainable=hparams.act_trainable,
                             outermost_linear=True,
+                            norm_type=hparams.norm,
                             **kwargs
                         )
         elif hparams.arch == 'kan':
-            self.net = KAN(in_features=in_features,
-                            hidden_features=hparams.kan_hidden_features,
-                            hidden_layers=hparams.kan_hidden_layers,
-                            out_features=hparams.out_features,
-                            input_grid_size=hparams.input_grid_size,
-                            hidden_grid_size=hparams.hidden_grid_size,
-                            output_grid_size=hparams.output_grid_size,
-                            basis=hparams.act,
-                        )
+            self.net = CoordinateKAN(in_features=in_features,
+                        hidden_features=hparams.kan_hidden_features,
+                        hidden_layers=hparams.kan_hidden_layers,
+                        out_features=hparams.out_features,
+                        input_grid_size=hparams.input_grid_size,
+                        hidden_grid_size=hparams.hidden_grid_size,
+                        output_grid_size=hparams.output_grid_size,
+                        basis=hparams.act,
+                        norm_type=hparams.norm,
+                        outermost_linear=False,
+                    )
+            
+            
 
     def forward(self, x):
+        """
+        x: [B, N]
+        """
         # Enables us to compute gradients w.r.t. coordinates
         coords_org = x.clone().detach().requires_grad_(True)
         coords = coords_org

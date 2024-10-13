@@ -1,5 +1,5 @@
 import argparse
-from xOpt.common import get_opts_common
+from xConfig.common import get_opts_common
 
 def get_ct_opts():
     parser = argparse.ArgumentParser()
@@ -17,9 +17,11 @@ def get_ct_opts():
 
     parser.set_defaults(num_epochs=2000)
     parser.set_defaults(batch_size=1) # Full image needed
+    # parser.set_defaults(img_wh=[512, 512])
     parser.set_defaults(img_wh=[256, 256])
     parser.set_defaults(save_dir='logs/ct_reconstruction')
-    parser.add_argument('--image_path', type=str, default='data/ct/img_377.png',
+    # data/ct_reconstruction/LIDC-IDRI-slices/LIDC-IDRI-0001/nodule-0/images/slice-0.png
+    parser.add_argument('--data_path', type=str, default='data/ct/img_377.png',
                         help='path to the image to reconstruct')
     parser.add_argument('--proj', type=int, default=150, help='Number of CT measurements')
 

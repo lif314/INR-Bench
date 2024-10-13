@@ -5,14 +5,37 @@ import kornia
 import mcubes
 import trimesh
 
+# def get_mgrid(sidelen, dim=2):
+#     '''Generates a flattened grid of (x,y,...) coordinates in a range of -1 to 1.
+#     sidelen: int
+#     dim: int'''
+#     tensors = tuple(dim * [torch.linspace(-1, 1, steps=sidelen)])
+#     mgrid = torch.stack(torch.meshgrid(*tensors, indexing="ij"), dim=-1)
+#     mgrid = mgrid.reshape(-1, dim)
+#     return mgrid
+
 def get_mgrid(sidelen, dim=2):
-    '''Generates a flattened grid of (x,y,...) coordinates in a range of -1 to 1.
-    sidelen: int
-    dim: int'''
-    tensors = tuple(dim * [torch.linspace(-1, 1, steps=sidelen)])
-    mgrid = torch.stack(torch.meshgrid(*tensors, indexing="ij"), dim=-1)
-    mgrid = mgrid.reshape(-1, dim)
-    return mgrid
+    '''Generates a flattened grid of (x,y,...) coordinates in a range of -1 to 1.'''
+    if isinstance(sidelen, int):
+        sidelen = dim * (sidelen,)
+
+    if dim == 2:
+        pixel_coords = np.stack(np.mgrid[:sidelen[0], :sidelen[1]], axis=-1)[None, ...].astype(np.float32)
+        pixel_coords[0, :, :, 0] = pixel_coords[0, :, :, 0] / (sidelen[0] - 1)
+        pixel_coords[0, :, :, 1] = pixel_coords[0, :, :, 1] / (sidelen[1] - 1)
+    elif dim == 3:
+        pixel_coords = np.stack(np.mgrid[:sidelen[0], :sidelen[1], :sidelen[2]], axis=-1)[None, ...].astype(np.float32)
+        pixel_coords[..., 0] = pixel_coords[..., 0] / max(sidelen[0] - 1, 1)
+        pixel_coords[..., 1] = pixel_coords[..., 1] / (sidelen[1] - 1)
+        pixel_coords[..., 2] = pixel_coords[..., 2] / (sidelen[2] - 1)
+    else:
+        raise NotImplementedError('Not implemented for dim=%d' % dim)
+
+    pixel_coords -= 0.5
+    pixel_coords *= 2.
+    pixel_coords = torch.Tensor(pixel_coords).view(-1, dim)
+    return pixel_coords
+
 
 def lin2img(tensor, image_resolution=None):
     batch_size, num_samples, channels = tensor.shape

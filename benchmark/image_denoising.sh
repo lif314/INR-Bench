@@ -3,7 +3,8 @@ export CUDA_VISIBLE_DEVICES=0
 
 dataseq=('0090' '0196')
 
-pes=(NeRF RFF None)
+# pes=(NeRF RFF None)
+pes=(None)
 
 activations=(
     relu

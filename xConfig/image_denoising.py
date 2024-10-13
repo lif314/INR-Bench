@@ -1,5 +1,5 @@
 import argparse
-from xOpt.common import get_opts_common
+from xConfig.common import get_opts_common
 
 
 def get_denoising_opts():

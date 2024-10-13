@@ -3,8 +3,6 @@ import numpy as np
 import torch
 from torch import nn
 
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-
 class FrequencyEncoding(nn.Module):
     '''Module to add positional encoding as in NeRF [Mildenhall et al. 2020].'''
     def __init__(self, pos_encode_configs, in_features=1):

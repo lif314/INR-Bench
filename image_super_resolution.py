@@ -6,7 +6,7 @@ from xDataset.image_sr import SRImageDataset
 from torch.utils.data import DataLoader
 
 # settings
-from xOpt.image_sr import get_sr_opts
+from xConfig.image_sr import get_sr_opts
 
 # metrics
 from xMetric.common import mse
@@ -16,7 +16,7 @@ from pytorch_msssim import ssim
 from base_coord_system import BaseCoordSystem, run_main
 
 
-class CoordSystem(BaseCoordSystem):
+class ImgSRCoordSystem(BaseCoordSystem):
     def setup(self, stage=None):
         self.lr_dataset = SRImageDataset(hparams.image_path,
                                         split='train',
@@ -127,5 +127,5 @@ class CoordSystem(BaseCoordSystem):
 
 if __name__ == '__main__':
     hparams = get_sr_opts()
-    system = CoordSystem(hparams)
+    system = ImgSRCoordSystem(hparams)
     run_main(system, hparams)

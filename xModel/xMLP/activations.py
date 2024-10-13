@@ -67,14 +67,30 @@ class ExpSinActivation(nn.Module):
         return torch.exp(-torch.sin(self.a*x))
 
 # SIREN
-class SirenActivation(nn.Module):
-    def __init__(self, a=1., trainable=False):
+class SineActivation(nn.Module):
+    def __init__(self, a=1., w0=30, trainable=False):
         super().__init__()
-        self.omega_0 = 30.
+        self.w0 = torch.tensor(w0)
         self.register_parameter('a', nn.Parameter(a*torch.ones(1), trainable))
 
     def forward(self, x):
-        return torch.sin(self.a * self.omega_0 * x)
+        return torch.sin(self.a * self.w0 * x)
+    
+class MSoftplusActivation(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.softplus = nn.Softplus()
+        self.cst = torch.log(torch.tensor(2.))
+
+    def forward(self, input):
+        return self.softplus(input)-self.cst
+    
+class SwishActivation(nn.Module):
+    def __init__(self):
+        super().__init__()
+
+    def forward(self, input):
+        return input*torch.sigmoid(input)
 
 # WIRE
 class WireActivation(nn.Module):
@@ -88,13 +104,13 @@ class WireActivation(nn.Module):
         omega = self.omega_0 * x
         scale = self.scale_0 * x
         
-        return torch.exp(1j*omega - scale.abs().square())
+        return torch.exp(1j* omega - scale.abs().square())
 
 # INCODE
-class IncodeActivation(nn.Module):
-    def __init__(self, a=0.1993, b=0.0196, c=0.0588, d=0.0269, omega=30., trainable=True):
+class ScaledSineActivation(nn.Module):
+    def __init__(self, a=0.1993, b=0.0196, c=0.0588, d=0.0269, w0=30., trainable=True):
         super().__init__()
-        self.omega_0 = omega
+        self.omega_0 = torch.tensor(w0)
         self.register_parameter('a', nn.Parameter(a*torch.ones(1), trainable))
         self.register_parameter('b', nn.Parameter(b*torch.ones(1), trainable))
         self.register_parameter('c', nn.Parameter(c*torch.ones(1), trainable))
@@ -107,7 +123,7 @@ class IncodeActivation(nn.Module):
 """
 Elementwise nonlinear tensor operations.
 
-code from neuromancer
+code from neuromancer: https://github.com/pnnl/neuromancer
 """
 def soft_exp(alpha, x):
     """
@@ -328,32 +344,3 @@ class SmoothedReLU(nn.Module):
         alpha = 1.0 / F.softplus(self.d)
         beta = - F.softplus(self.d) / 2
         return torch.max(torch.clamp(torch.sign(x) * torch.div(alpha, 2.0) * x ** 2, min=0, max=-beta.item()), x + beta)
-
-
-activations = {
-    "softexp": SoftExponential,
-    "blu": BLU,
-    "aplu": APLU,
-    "prelu": PReLU,
-    "pelu": PELU,
-    "relu": nn.ReLU,
-    "gelu": nn.GELU,
-    "rrelu": nn.RReLU,
-    "hardtanh": nn.Hardtanh,
-    "relu6": nn.ReLU6,
-    "sigmoid": nn.Sigmoid,
-    "hardsigmoid": nn.Hardsigmoid,
-    "tanh": nn.Tanh,
-    "hardswish": nn.Hardswish,
-    "elu": nn.ELU,
-    "celu": nn.CELU,
-    "selu": nn.SELU,
-    "hardshrink": nn.Hardshrink,
-    "leakyrelu": nn.LeakyReLU,
-    "logsigmoid": nn.LogSigmoid,
-    "softplus": nn.Softplus,
-    "softshrink": nn.Softshrink,
-    "softsign": nn.Softsign,
-    "tanhshrink": nn.Tanhshrink,
-    "smoothedrelu": SmoothedReLU
-}

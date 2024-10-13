@@ -1,5 +1,5 @@
 import os
-from xOpt.nerf import get_nerf_opts
+from xConfig.nerf import get_nerf_opts
 import torch
 import torch.nn as nn
 from collections import defaultdict

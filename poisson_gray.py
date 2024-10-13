@@ -5,7 +5,7 @@ from einops import rearrange
 from xDataset.poisson_recon import PoissonDataset
 
 # settings
-from xOpt.poisson_recon import get_gray_opts
+from xConfig.poisson_recon import get_gray_opts
 
 # metrics
 from xMetric.common import mse
@@ -161,7 +161,7 @@ class BasePoissonCoordSystem(BaseCoordSystem):
 
 class PoissonGrayCoordSystem(BasePoissonCoordSystem):
     def setup(self, stage=None):
-        self.dataset = PoissonDataset(type='img', sidelength=self.hparams.img_wh[0])
+        self.dataset = PoissonDataset(img_path=hparams.data_path, type='img', sidelength=self.hparams.img_wh[0])
 
     def training_step(self, batch, batch_idx):
         res = self(batch['uv'])

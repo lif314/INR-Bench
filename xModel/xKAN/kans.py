@@ -17,12 +17,6 @@ def get_kan_layer(kan_basis_type='bspline'):
     elif kan_basis_type == 'taylor':
         from xModel.xKAN.taylor_kan import TaylorLayer
         return TaylorLayer
-    elif kan_basis_type == 'fcn':
-        from xModel.xKAN.fcn_kan import FCNKANLayer
-        return FCNKANLayer
-    elif kan_basis_type == 'fcn_interpo':
-        from xModel.xKAN.fcn_kan import FCNKANInterpoLayer
-        return FCNKANInterpoLayer
     elif kan_basis_type == 'chebyshev':
         from xModel.xKAN.chebyshev_kan import ChebyKANLayer
         return ChebyKANLayer
@@ -35,7 +29,7 @@ def get_kan_layer(kan_basis_type='bspline'):
     elif kan_basis_type == 'chebyshev2':
         from xModel.xKAN.chebyshev2_kan import Cheby2KANLayer
         return Cheby2KANLayer
-    elif kan_basis_type == 'finonacci':
+    elif kan_basis_type == 'fibonacci':
         from xModel.xKAN.fibonacci_kan import FibonacciKANLayer
         return FibonacciKANLayer
     elif kan_basis_type == 'hermite':
@@ -84,8 +78,9 @@ def get_kan_layer(kan_basis_type='bspline'):
     else:
         print("Not Implemented!!!")
 
+from xModel.normalization import norm_factory
 
-class KAN(nn.Module):
+class CoordinateKAN(nn.Module):
     def __init__(self,
                  in_features=1,
                  hidden_features=64,
@@ -94,7 +89,9 @@ class KAN(nn.Module):
                  input_grid_size=256,
                  hidden_grid_size=5,
                  output_grid_size=3,
-                 basis="fourier"):
+                 outermost_linear=False,
+                 basis="fourier",
+                 norm_type="none"):
         super().__init__()
 
         KANLayer = get_kan_layer(kan_basis_type=basis)
@@ -102,11 +99,20 @@ class KAN(nn.Module):
         self.net = []
        
         self.net.append(KANLayer(in_features, hidden_features, grid_size=input_grid_size))
+        if norm_type != 'none':
+            self.net.append(norm_factory(norm_type, hidden_features))
         
-        for _ in range(hidden_layers):
-             self.net.append(KANLayer(hidden_features, hidden_features, grid_size=hidden_grid_size))
 
-        self.net.append(KANLayer(hidden_features, out_features, grid_size=output_grid_size))
+        for _ in range(hidden_layers):
+            self.net.append(KANLayer(hidden_features, hidden_features, grid_size=hidden_grid_size))
+            if norm_type != 'none':
+                self.net.append(norm_factory(norm_type, hidden_features))
+
+        if outermost_linear:
+            self.net.append(nn.Linear(hidden_features, out_features))
+        else:
+            self.net.append(KANLayer(hidden_features, out_features, grid_size=output_grid_size))
+       
 
         self.net = nn.Sequential(*self.net)
 

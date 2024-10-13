@@ -35,6 +35,10 @@ class CTImageDataset(Dataset):
         thetas = torch.tensor(np.linspace(0, 180, proj, dtype=np.float32))
         
         im = normalize(plt.imread(image_path).astype(np.float32), True)[..., 0]
+        # im = normalize(plt.imread(image_path).astype(np.float32), True)
+        # im = cv2.resize(im, None, fx=1/4, fy=1/4, interpolation=cv2.INTER_AREA)
+        # H, W, _ = im.shape
+
         H, W = im.shape
         # Generate coordinate grid
         self.coords = get_coords(H, W, dim=2) # [65536, 2]

@@ -9,9 +9,13 @@ from torchvision.transforms import Resize, Compose, ToTensor, Normalize
 from xDataset.common import get_mgrid
 
 class PoissonDataset(Dataset):
-    def __init__(self, type='grad', sidelength: int = 512, split: str = "train"):
+    def __init__(self, img_path = "data/possion_reconstruction/01.png", type='grad', sidelength: int = 512, split: str = "train"):
         self.type = type
-        img_org = Image.fromarray(skimage.data.camera())
+        # img_org = Image.fromarray(skimage.data.camera())
+
+        # Load a PNG image
+        img_org = Image.open(img_path).convert('L')  # Convert to grayscale if needed
+
         transform = Compose([
             Resize(sidelength),
             ToTensor(),
@@ -19,7 +23,7 @@ class PoissonDataset(Dataset):
         ])
         img_org = transform(img_org) # [1, H, W]
         # self.uv = create_meshgrid(*img_org.shape[1:3], True)[0].reshape(-1, 2) # [512*512, 2]
-        self.uv = get_mgrid(sidelength)
+        self.uv = get_mgrid(sidelength, dim=2)
         self.img = rearrange(img_org, 'c h w -> (h w) c')
         if type == 'grad':
             img = 1e1*img_org

@@ -4,7 +4,7 @@ import torch
 from xDataset.audio import AudioDataset
 
 # settings
-from xOpt.audio import get_audio_opts
+from xConfig.audio import get_audio_opts
 
 # metrics
 from xMetric.common import mse

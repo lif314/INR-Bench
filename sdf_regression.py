@@ -5,7 +5,7 @@ import os
 from xDataset.sdf_reg import SDFDataset, march_and_save
 
 # settings
-from xOpt.sdf_reg import get_sdf_opts
+from xConfig.sdf_reg import get_sdf_opts
 
 # metrics
 from xMetric.common import mse
@@ -13,9 +13,9 @@ from xMetric.sdf import get_IoU
 
 from base_coord_system import BaseCoordSystem, run_main
 
-class CoordSystem(BaseCoordSystem):
+class SDFCoordSystem(BaseCoordSystem):
     def setup(self, stage=None):
-        self.dataset = SDFDataset(hparams.input_path,
+        self.dataset = SDFDataset(hparams.data_path,
                                   res=hparams.res)
 
         # data settings
@@ -98,5 +98,5 @@ class CoordSystem(BaseCoordSystem):
 
 if __name__ == '__main__':
     hparams = get_sdf_opts()
-    system = CoordSystem(hparams)
+    system = SDFCoordSystem(hparams)
     run_main(system, hparams)

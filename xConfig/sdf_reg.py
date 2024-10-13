@@ -1,5 +1,5 @@
 import argparse
-from xOpt.common import get_opts_common
+from xConfig.common import get_opts_common
 
 def get_sdf_opts():
     parser = argparse.ArgumentParser()
@@ -25,7 +25,7 @@ def get_sdf_opts():
     parser.set_defaults(num_epochs=5)
     parser.set_defaults(check_val_every_n_epoch=5)
     parser.set_defaults(save_dir='logs/sdf_regression')
-    parser.add_argument('--input_path', type=str, default='data/shape/occupancies/preprocessed_lucy.npy',
+    parser.add_argument('--data_path', type=str, default='data/sdf_regression/preprocessed/lucy.npy',
                         help='path to the mesh to fit')
 
     return parser.parse_args()

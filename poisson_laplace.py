@@ -1,4 +1,4 @@
-from xOpt.poisson_recon import get_laplace_opts
+from xConfig.poisson_recon import get_laplace_opts
 
 # datasets
 from xDataset.poisson_recon import PoissonDataset
@@ -10,9 +10,9 @@ from xMetric.image import psnr
 from poisson_gray import BasePoissonCoordSystem
 from base_coord_system import run_main
 
-class CoordSystem(BasePoissonCoordSystem):
+class PoissonLapCoordSystem(BasePoissonCoordSystem):
     def setup(self, stage=None):
-        self.dataset = PoissonDataset(type='laplace', sidelength=self.hparams.img_wh[0],
+        self.dataset = PoissonDataset(img_path=hparams.data_path, type='laplace', sidelength=self.hparams.img_wh[0],
                                              split='train')
     def training_step(self, batch, batch_idx):
         res = self(batch['uv'])
@@ -28,5 +28,5 @@ class CoordSystem(BasePoissonCoordSystem):
 
 if __name__ == '__main__':
     hparams = get_laplace_opts()
-    system = CoordSystem(hparams)
+    system = PoissonLapCoordSystem(hparams)
     run_main(system, hparams)

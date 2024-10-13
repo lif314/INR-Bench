@@ -1,4 +1,4 @@
-from xOpt.poisson_recon import get_grad_opts
+from xConfig.poisson_recon import get_grad_opts
 
 # datasets
 from xDataset.poisson_recon import PoissonDataset
@@ -10,9 +10,9 @@ from xMetric.image import psnr
 from poisson_gray import BasePoissonCoordSystem
 from base_coord_system import run_main
 
-class CoordSystem(BasePoissonCoordSystem):
+class PoissonGradCoordSystem(BasePoissonCoordSystem):
     def setup(self, stage=None):
-        self.dataset = PoissonDataset(type='grad', sidelength=self.hparams.img_wh[0], split='train')
+        self.dataset = PoissonDataset(img_path=hparams.data_path, type='grad', sidelength=self.hparams.img_wh[0], split='train')
 
     def training_step(self, batch, batch_idx):
         res = self(batch['uv'])
@@ -27,5 +27,5 @@ class CoordSystem(BasePoissonCoordSystem):
 
 if __name__ == '__main__':
     hparams = get_grad_opts()
-    system = CoordSystem(hparams)
+    system = PoissonGradCoordSystem(hparams)
     run_main(system, hparams)

@@ -5,22 +5,39 @@ def get_opts_common(parser):
                         help='Model Arch')
     parser.add_argument('--act', type=str, default='relu',
                         choices=[
-                        # MLP
-                        'relu', 'ff', 'siren', 'siren_org', 
-                        'gabor', 'bacon','gaussian', 'quadratic',
-                        'multi-quadratic','laplacian', 'super-gaussian', 'expsin',
-                        # KAN
-                        'bspline','grbf', 'rbf', 'taylor',
-                        'fourier', 'fcn', 'fcn_interpo',
-                        'chebyshev', 'jacobi', 'bessel',
-                        'chebyshev2', 'finonacci', 'hermite',
-                        'legendre', 'gegenbauer', 'lucas',
-                        'laguerre', 'mexican_hat', 'morlet',
-                        'dog', 'meyer', 'shannon', 'bump'],
+                            # MLP Activation Functions
+                            'relu',          'sigmoid',         'sine',
+                            'scaled-sine',   'tanh',            'selu',
+                            'gelu',          'elu',             'prelu',
+                            'silu',          'softplus',        'swish',
+                            'msoftplus',     'sinc',            'gaussian',
+                            'quadratic',     'multi-quadratic', 'laplacian',
+                            'super-gaussian','expsin',          'gabor-wavelet',
+                            'softexp',       'blu',             'aplu',
+                            'pelu',          'rrelu',           'hardtanh',
+                            'relu6',         'hardsigmoid',     'hardswish',
+                            'celu',          'hardshrink',      'leakyrelu',
+                            'logsigmoid',    'softshrink',      'softsign',
+                            'tanhshrink',    'smoothedrelu',
+                            # KAN Basis Functions
+                            'bspline',       'grbf',         'rbf',
+                            'fourier',       'taylor',       'bsrbf',
+                            'fcn_interpo',   'chebyshev',    'jacobi',
+                            'bessel',        'chebyshev2',   'fibonacci',
+                            'hermite',       'legendre',     'gegenbauer',
+                            'lucas',         'laguerre',     'mexican_hat',
+                            'morlet',        'dog',          'meyer',
+                            'shannon',       'bump',         'relu',
+                            'sine',          
+                        ],
                         help='network structure')
     parser.add_argument('--pe', type=str, default='None',
-                        choices=['NeRF', 'RFF'],
+                        choices=['NeRF', 'RFF', 'None'],
                         help='positional encoding')
+    
+    parser.add_argument('--norm', type=str, default='none',
+                        choices=['none', 'batch', 'layer', 'cross', 'global', 'instance'],
+                        help='Norm Tech')
     
     # Model Shape
     parser.add_argument('--mlp_hidden_layers', type=int, default=4,
@@ -44,7 +61,7 @@ def get_opts_common(parser):
     
     # optimizer and scheduler
     parser.add_argument('--opt', type=str, default='adam',
-                        choices=['schedulefree', 'adam'],
+                        choices=['schedulefree', 'adam', 'lbfgs'],
                         help='network structure')
     
     # INR Task Shape
@@ -67,8 +84,8 @@ def get_opts_common(parser):
     # parser.add_argument('--disable_use_nyquist', action='store_false', help='')
 
     # SIREN
-    parser.add_argument('--hidden_omega_0', type=float, default=30.,
-                        help='omega in siren')
+    parser.add_argument('--sine_w0', type=float, default=30.,
+                        help='omega in Sine-type activations (SIREN and INCODE)')
     
     parser.add_argument('--a', type=float, default=0.1)
     parser.add_argument('--b', type=float, default=1.)
@@ -94,7 +111,11 @@ def get_opts_common(parser):
     parser.add_argument('--num_epochs', type=int, default=1000,
                         help='number of epochs')
     
-    # Logs
+    # Logs and Vis
+    parser.add_argument('--save_vis', default=False, action='store_true',
+                        help='save vis or not')
+    parser.add_argument('--vis_every', type=int, default=200,
+                        help='check val every n epoch')
     parser.add_argument('--check_val_every_n_epoch', type=int, default=20,
                         help='check val every n epoch')
     parser.add_argument('--save_dir', type=str, default='logs',

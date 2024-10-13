@@ -27,7 +27,7 @@ class MexicanHatKANLayer(nn.Module):
         self.base_activation = nn.SiLU()
 
         # Batch normalization
-        self.bn = nn.BatchNorm1d(out_features)
+        # self.bn = nn.BatchNorm1d(out_features)
 
     def wavelet_transform(self, x):
         if x.dim() == 2:
@@ -57,7 +57,8 @@ class MexicanHatKANLayer(nn.Module):
         combined_output =  wavelet_output #+ base_output 
 
         # Apply batch normalization
-        return self.bn(combined_output)
+        # return self.bn(combined_output)
+        return combined_output
 
 class MorletKANLayer(nn.Module):
     def __init__(self, in_features, out_features, grid_size: int = 8,):
@@ -81,7 +82,7 @@ class MorletKANLayer(nn.Module):
         self.base_activation = nn.SiLU()
 
         # Batch normalization
-        self.bn = nn.BatchNorm1d(out_features)
+        # self.bn = nn.BatchNorm1d(out_features)
 
     def wavelet_transform(self, x):
         if x.dim() == 2:
@@ -112,7 +113,8 @@ class MorletKANLayer(nn.Module):
         combined_output =  wavelet_output #+ base_output 
 
         # Apply batch normalization
-        return self.bn(combined_output)
+        # return self.bn(combined_output)
+        return combined_output
 
 
 class DoGKANLayer(nn.Module):
@@ -137,7 +139,7 @@ class DoGKANLayer(nn.Module):
         self.base_activation = nn.SiLU()
 
         # Batch normalization
-        self.bn = nn.BatchNorm1d(out_features)
+        # self.bn = nn.BatchNorm1d(out_features)
 
     def wavelet_transform(self, x):
         if x.dim() == 2:
@@ -167,7 +169,8 @@ class DoGKANLayer(nn.Module):
         combined_output =  wavelet_output #+ base_output 
 
         # Apply batch normalization
-        return self.bn(combined_output)
+        # return self.bn(combined_output)
+        return combined_output
 
 
 class MeyerKANLayer(nn.Module):
@@ -192,7 +195,7 @@ class MeyerKANLayer(nn.Module):
         self.base_activation = nn.SiLU()
 
         # Batch normalization
-        self.bn = nn.BatchNorm1d(out_features)
+        # self.bn = nn.BatchNorm1d(out_features)
 
     def wavelet_transform(self, x):
         if x.dim() == 2:
@@ -231,7 +234,7 @@ class MeyerKANLayer(nn.Module):
         combined_output =  wavelet_output #+ base_output 
 
         # Apply batch normalization
-        return self.bn(combined_output)
+        return combined_output
 
 
 class ShannonKANLayer(nn.Module):
@@ -256,7 +259,7 @@ class ShannonKANLayer(nn.Module):
         self.base_activation = nn.SiLU()
 
         # Batch normalization
-        self.bn = nn.BatchNorm1d(out_features)
+        # self.bn = nn.BatchNorm1d(out_features)
 
     def wavelet_transform(self, x):
         if x.dim() == 2:
@@ -291,7 +294,7 @@ class ShannonKANLayer(nn.Module):
         combined_output =  wavelet_output #+ base_output 
 
         # Apply batch normalization
-        return self.bn(combined_output)
+        return combined_output
 
 
 class BumpKANLayer(nn.Module):
@@ -316,7 +319,7 @@ class BumpKANLayer(nn.Module):
         self.base_activation = nn.SiLU()
 
         # Batch normalization
-        self.bn = nn.BatchNorm1d(out_features)
+        # self.bn = nn.BatchNorm1d(out_features)
 
     def wavelet_transform(self, x):
         if x.dim() == 2:
@@ -347,5 +350,5 @@ class BumpKANLayer(nn.Module):
         combined_output =  wavelet_output #+ base_output 
 
         # Apply batch normalization
-        return self.bn(combined_output)
+        return combined_output
     

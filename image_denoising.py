@@ -5,7 +5,7 @@ from einops import rearrange
 from xDataset.image_denoising import DenoiseImageDataset
 
 # settings
-from xOpt.image_denoising import get_denoising_opts
+from xConfig.image_denoising import get_denoising_opts
 
 # metrics
 from xMetric.common import mse
@@ -13,7 +13,7 @@ from xMetric.image import psnr
 
 from base_coord_system import BaseCoordSystem, run_main
 
-class CoordSystem(BaseCoordSystem):
+class ImgDenoiseCoordSystem(BaseCoordSystem):
     def setup(self, stage=None):
         self.dataset = DenoiseImageDataset(image_path=hparams.data_path,
                                            photon_tau=hparams.photon_tau,
@@ -110,5 +110,5 @@ class CoordSystem(BaseCoordSystem):
 
 if __name__ == '__main__':
     hparams = get_denoising_opts()
-    system = CoordSystem(hparams)
+    system = ImgDenoiseCoordSystem(hparams)
     run_main(system, hparams)

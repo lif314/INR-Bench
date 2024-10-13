@@ -5,7 +5,7 @@ from einops import rearrange
 from xDataset.image_reg import RGBImageDataset
 
 # settings
-from xOpt.image_reg import get_rgb_opts
+from xConfig.image_reg import get_rgb_opts
 
 # metrics
 from xMetric.common import mse
@@ -64,6 +64,21 @@ class ImgRegCoordSystem(BaseCoordSystem):
 
         self.log('val/loss', mean_loss, prog_bar=True)
         self.log('val/psnr', mean_psnr, prog_bar=True)
+
+        if self.hparams.save_vis and  (self.current_epoch+1) % self.hparams.vis_every == 0:
+            import os
+            from torchvision.utils import save_image
+            pred_path = os.path.join(self.logger.log_dir, "pred")
+            os.makedirs(pred_path, exist_ok=True)
+            
+            metrics_txt = []
+            metrics_txt.append(f"epoch: {self.current_epoch}\n")
+            metrics_txt.append(f"val/psnr:  {mean_psnr}\n")
+
+            with open(os.path.join(self.logger.log_dir, "metrics.txt"), "a") as file:
+                file.writelines(metrics_txt)
+
+            save_image(rgb_pred, os.path.join(pred_path, f"pred_{self.current_epoch}.png"))
         
         self.validation_step_outputs.clear()  # free memory
 

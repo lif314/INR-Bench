@@ -7,22 +7,22 @@ class ReLUKANLayer(nn.Module):
     def __init__(self,
                  input_size: int,
                  output_size: int,
-                 g: int = 3,
+                 grid_size: int = 3,
                  k: int = 3,
                  train_ab: bool = True):
         super().__init__()
-        self.g, self.k, self.r = g, k, 4 * g * g / ((k + 1) * (k + 1))
+        self.g, self.k, self.r = grid_size, k, 4 * grid_size * grid_size / ((k + 1) * (k + 1))
         self.input_size, self.output_size = input_size, output_size
         # modification here
-        phase_low = torch.arange(-k, g) / g
-        phase_high = phase_low + (k + 1) / g
+        phase_low = torch.arange(-k, grid_size) / grid_size
+        phase_high = phase_low + (k + 1) / grid_size
         # modification here
         self.phase_low = nn.Parameter(phase_low[None, :].expand(input_size, -1),
                                       requires_grad=train_ab)
         # modification here, and: `phase_height` to `phase_high`
         self.phase_high = nn.Parameter(phase_high[None, :].expand(input_size, -1),
                                          requires_grad=train_ab)
-        self.equal_size_conv = nn.Conv2d(1, output_size, (g + k, input_size))
+        self.equal_size_conv = nn.Conv2d(1, output_size, (grid_size + k, input_size))
 
     def forward(self, x):
         """

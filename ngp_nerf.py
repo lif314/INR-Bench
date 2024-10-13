@@ -7,7 +7,7 @@ import numpy as np
 import cv2
 from einops import rearrange
 
-from xOpt.ngp_nerf import get_ngp_nerf_opts
+from xConfig.ngp_nerf import get_ngp_nerf_opts
 
 # data
 from torch.utils.data import DataLoader

@@ -155,7 +155,7 @@ class NGP_MLP(nn.Module):
             # 'super-gaussian':(SuperGaussianActivation(a=kwargs['a'], b=kwargs['b'], trainable=act_trainable), init_weights_normal, None),
             # 'expsin':(ExpSinActivation(a=kwargs['a'], trainable=act_trainable), init_weights_normal, None),
             # 'sine':(SirenActivation(a=kwargs['a'], trainable=False), init_weights_sine, init_weights_sine_first),
-            'sine':(SirenActivation(), init_weights_sine, init_weights_sine_first),
+            'sine':(SineActivation(), init_weights_sine, init_weights_sine_first),
             # 'sine_normal':(SirenActivation(a=kwargs['a'], trainable=False), init_weights_normal, None),
             # 'sine_xavier':(SirenActivation(a=kwargs['a'], trainable=False), init_weights_xavier, None),
             # 'gabor-wavelet':(WireActivation(trainable=True), init_weights_normal, None),

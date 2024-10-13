@@ -6,7 +6,7 @@ from xDataset.image_inpainting import InpaintingDataset
 from torch.utils.data import DataLoader
 
 # settings
-from xOpt.image_inpainting import get_inpainting_opts
+from xConfig.image_inpainting import get_inpainting_opts
 
 # metrics
 from xMetric.common import mse
@@ -14,7 +14,7 @@ from xMetric.image import psnr
 
 from base_coord_system import BaseCoordSystem, run_main
 
-class CoordSystem(BaseCoordSystem):
+class ImgInpaintCoordSystem(BaseCoordSystem):
     def setup(self, stage=None):
         self.train_dataset = InpaintingDataset(hparams.image_path,
                                               hparams.img_wh,
@@ -99,5 +99,5 @@ class CoordSystem(BaseCoordSystem):
 
 if __name__ == '__main__':
     hparams = get_inpainting_opts()
-    system = CoordSystem(hparams)
+    system = ImgInpaintCoordSystem(hparams)
     run_main(system, hparams)
