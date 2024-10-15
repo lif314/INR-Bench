@@ -7,9 +7,9 @@ def get_denoising_opts():
     get_opts_common(parser)
     parser.set_defaults(in_features=2)
     parser.set_defaults(out_features=3)
-    parser.set_defaults(input_grid_size=3)
+    parser.set_defaults(input_grid_size=256)
     parser.set_defaults(hidden_grid_size=5)
-    parser.set_defaults(output_grid_size=16)
+    parser.set_defaults(output_grid_size=3)
     
     # siren
     parser.set_defaults(first_omega_0=10.) # Change it from 5 to 20 according to the noise level; higher noise -> lower omega values)

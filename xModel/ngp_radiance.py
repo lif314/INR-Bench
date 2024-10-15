@@ -4,6 +4,7 @@ from xModel.ngp_model import (
     MLPWithHashEncoding, MLP,
     NGPWithHashEncoding, NGP_MLP,
     NGPKANWithHashEncoding, NGP_KAN)
+from xModel.xMLP.mlps import CoordinateMLP
 
 import vren
 from einops import rearrange
@@ -38,6 +39,10 @@ class NGP(nn.Module):
         b = np.exp(np.log(2048*scale/N_min)/(L-1))
         print(f'GridEncoding: Nmin={N_min} b={b:.5f} F={F} T=2^{log2_T} L={L}')
 
+        self.dir_encoder = SHEncoding(
+                levels=4
+            )
+        
         if arch == "mlp":
             # MLPWithHashEncoding
             self.xyz_encoder = NGPWithHashEncoding(
@@ -56,11 +61,6 @@ class NGP(nn.Module):
                 act=act
             )
 
-            self.dir_encoder = SHEncoding(
-                levels=4
-            )
-
-            # MLP
             self.rgb_net = NGP_MLP(
                 in_dim=32,
                 out_dim=3,
@@ -99,10 +99,6 @@ class NGP(nn.Module):
                 out_activation=None,
                 interpolation="Linear",
                 act=act
-            )
-
-            self.dir_encoder = SHEncoding(
-                levels=4
             )
 
             self.rgb_net = NGP_KAN(

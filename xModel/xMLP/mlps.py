@@ -1,8 +1,11 @@
-from torch import nn
 from functools import partial
+from typing import Literal, Optional, Set, Tuple
+from jaxtyping import Float
+from torch import Tensor, nn
 from xModel.xMLP.weight_init import *
 from xModel.xMLP.activations import *
 from xModel.normalization import norm_factory
+from xModel.xMLP.ntk_activations import Gabor, DualRbf
 
 class CoordinateMLP(nn.Module):
     def __init__(self,
@@ -14,6 +17,7 @@ class CoordinateMLP(nn.Module):
                  act_trainable=False,
                  outermost_linear=False,
                  norm_type = "none",
+                 out_activation: Optional[nn.Module] = None,
                  **kwargs):
         super().__init__()
 
@@ -56,7 +60,9 @@ class CoordinateMLP(nn.Module):
             "softshrink": (nn.Softshrink(), None),
             "softsign": (nn.Softsign(), None),
             "tanhshrink": (nn.Tanhshrink(), None),
-            "smoothedrelu": (SmoothedReLU(), None)
+            "smoothedrelu": (SmoothedReLU(), None),
+            "gabor": (Gabor(), None),
+            "dualrbf": (DualRbf(), None)
         }
 
         nl,  self.weight_init = nls_and_inits[act]
@@ -109,8 +115,19 @@ class CoordinateMLP(nn.Module):
         if self.first_layer_init is not None: # Apply special initialization to first layer, if applicable.
             self.net[0].apply(self.first_layer_init)
 
-    def forward(self, x):
-        return self.net(x)
+    def forward(self, x: Float[Tensor, "*bs in_dim"]) -> Float[Tensor, "*bs out_dim"]:
+        """Process input with a multilayer perceptron.
+
+        Args:
+            in_tensor: Network input
+
+        Returns:
+            MLP network output
+        """
+        x = self.net(x)
+        if self.out_activation is not None:
+            x = self.out_activation(x)
+        return x
 
 # from https://github.com/boschresearch/multiplicative-filter-networks/blob/main/mfn/mfn.py    
 class MFNBase(nn.Module):

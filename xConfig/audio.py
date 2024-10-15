@@ -19,5 +19,6 @@ def get_audio_opts():
 
     parser.add_argument('--data_path', type=str, default='data/audio_regression/siren_bach.wav',
                         help='path to the image to reconstruct')
+    parser.add_argument('--error_threld', type=float, default=0.5)
    
     return parser.parse_args()

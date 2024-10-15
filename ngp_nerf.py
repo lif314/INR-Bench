@@ -38,9 +38,43 @@ from pytorch_lightning import LightningModule, Trainer
 from pytorch_lightning.callbacks import ModelCheckpoint
 from pytorch_lightning.loggers import TensorBoardLogger
 
-from utils.ngp_utils import slim_ckpt, load_ckpt
 
-import warnings; warnings.filterwarnings("ignore")
+def extract_model_state_dict(ckpt_path, model_name='model', prefixes_to_ignore=[]):
+    checkpoint = torch.load(ckpt_path, map_location='cpu')
+    checkpoint_ = {}
+    if 'state_dict' in checkpoint: # if it's a pytorch-lightning checkpoint
+        checkpoint = checkpoint['state_dict']
+    for k, v in checkpoint.items():
+        if not k.startswith(model_name):
+            continue
+        k = k[len(model_name)+1:]
+        for prefix in prefixes_to_ignore:
+            if k.startswith(prefix):
+                break
+        else:
+            checkpoint_[k] = v
+    return checkpoint_
+
+
+def load_ckpt(model, ckpt_path, model_name='model', prefixes_to_ignore=[]):
+    if not ckpt_path: return
+    model_dict = model.state_dict()
+    checkpoint_ = extract_model_state_dict(ckpt_path, model_name, prefixes_to_ignore)
+    model_dict.update(checkpoint_)
+    model.load_state_dict(model_dict)
+
+
+def slim_ckpt(ckpt_path, save_poses=False):
+    ckpt = torch.load(ckpt_path, map_location='cpu')
+    # pop unused parameters
+    keys_to_pop = ['directions', 'model.density_grid', 'model.grid_coords']
+    if not save_poses: keys_to_pop += ['poses']
+    for k in ckpt['state_dict']:
+        if k.startswith('val_lpips'):
+            keys_to_pop += [k]
+    for k in keys_to_pop:
+        ckpt['state_dict'].pop(k, None)
+    return ckpt['state_dict']
 
 def depth2img(depth):
     depth = (depth-depth.min())/(depth.max()-depth.min())
@@ -103,7 +137,7 @@ class NeRFSystem(LightningModule):
 
     def setup(self, stage):
         dataset = dataset_dict[self.hparams.dataset_name]
-        kwargs = {'root_dir': self.hparams.root_dir,
+        kwargs = {'root_dir': self.hparams.data_path,
                   'downsample': self.hparams.downsample}
         self.train_dataset = dataset(split=self.hparams.split, **kwargs)
         self.train_dataset.batch_size = self.hparams.batch_size
@@ -274,7 +308,7 @@ if __name__ == '__main__':
     
     callbacks = [ckpt_cb]
 
-    scene_name = os.path.basename(hparams.root_dir)
+    scene_name = os.path.basename(hparams.data_path)
     save_dir = os.path.join(hparams.save_dir, hparams.arch, hparams.dataset_name, scene_name, hparams.act)
     logger = TensorBoardLogger(save_dir=save_dir,
                                name=hparams.exp_name,
@@ -305,7 +339,7 @@ if __name__ == '__main__':
 
     if (not hparams.no_save_test) and \
        hparams.dataset_name=='nsvf' and \
-       'Synthetic' in hparams.root_dir: # save video
+       'Synthetic' in hparams.data_path: # save video
         imgs = sorted(glob.glob(os.path.join(system.val_dir, '*.png')))
         imageio.mimsave(os.path.join(system.val_dir, 'rgb.mp4'),
                         [imageio.imread(img) for img in imgs[::2]],

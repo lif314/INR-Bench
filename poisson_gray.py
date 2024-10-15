@@ -155,6 +155,34 @@ class BasePoissonCoordSystem(BaseCoordSystem):
         self.log('val/img_psnr', img_psnr, prog_bar=True)
         self.log('val/gradient_psnr', gradient_psnr, prog_bar=True)
         self.log('val/laplace_psnr', laplace_psnr, prog_bar=True)
+
+        if self.hparams.save_vis and  (self.current_epoch+1) % self.hparams.vis_every == 0:
+            import os
+            from torchvision.utils import save_image
+            pred_img_path = os.path.join(self.logger.log_dir, "pred_img")
+            pred_grad_path = os.path.join(self.logger.log_dir, "pred_grad")
+            pred_lap_path = os.path.join(self.logger.log_dir, "pred_lap")
+            os.makedirs(pred_img_path, exist_ok=True)
+            os.makedirs(pred_grad_path, exist_ok=True)
+            os.makedirs(pred_lap_path, exist_ok=True)
+            
+            metrics_txt = []
+            metrics_txt.append(f"epoch: {self.current_epoch}\n")
+            metrics_txt.append(f"val/img_psnr:  {img_psnr}\n")
+            metrics_txt.append(f"val/gradient_psnr:  {gradient_psnr}\n")
+            metrics_txt.append(f"val/laplace_psnr:  {laplace_psnr}\n\n")
+
+            with open(os.path.join(self.logger.log_dir, "metrics.txt"), "a") as file:
+                file.writelines(metrics_txt)
+
+            save_image(pred_img, os.path.join(pred_img_path, f"pred_img_{self.current_epoch}.png"))
+            save_image(pred_gradient, os.path.join(pred_grad_path, f"pred_grad_{self.current_epoch}.png"))
+            save_image(pred_laplace, os.path.join(pred_lap_path, f"pred_lap_{self.current_epoch}.png"))
+
+            if (self.current_epoch+1) == self.hparams.vis_every:
+                save_image(gt_img, os.path.join(self.logger.log_dir, f"gt_img.png"))
+                save_image(gt_gradient, os.path.join(self.logger.log_dir, f"gt_grad.png"))
+                save_image(gt_laplace, os.path.join(self.logger.log_dir, f"gt_lap.png"))
         
         self.validation_step_outputs.clear()  # free memory
         

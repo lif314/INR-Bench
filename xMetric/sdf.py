@@ -19,4 +19,4 @@ def get_I_and_U(preds, gt, thres=None):
 @torch.no_grad()
 def get_IoU(preds, gt, thres=None):
     intersection, union = get_I_and_U(preds, gt, thres)
-    return intersection/union
+    return intersection / union

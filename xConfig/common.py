@@ -18,7 +18,8 @@ def get_opts_common(parser):
                             'relu6',         'hardsigmoid',     'hardswish',
                             'celu',          'hardshrink',      'leakyrelu',
                             'logsigmoid',    'softshrink',      'softsign',
-                            'tanhshrink',    'smoothedrelu',
+                            'tanhshrink',    'smoothedrelu',    'gabor',
+                            'dualrbf',
                             # KAN Basis Functions
                             'bspline',       'grbf',         'rbf',
                             'fourier',       'taylor',       'bsrbf',

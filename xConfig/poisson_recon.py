@@ -11,7 +11,7 @@ def get_gray_opts():
     # siren
     parser.set_defaults(outermost_linear=True)
 
-    parser.set_defaults(save_dir='logs/image_gray')
+    parser.set_defaults(save_dir='logs/poisson_gray')
     parser.add_argument('--data_path', type=str, default='data/possion_reconstruction/01.png',
                         help='path to the image to reconstruct')
     return parser.parse_args()
@@ -29,7 +29,7 @@ def get_grad_opts():
     # siren
     parser.set_defaults(outermost_linear=True)
 
-    parser.set_defaults(save_dir='logs/image_gradient')
+    parser.set_defaults(save_dir='logs/poisson_gradient')
     parser.add_argument('--data_path', type=str, default='data/possion_reconstruction/01.png',
                         help='path to the image to reconstruct')
     return parser.parse_args()
@@ -43,7 +43,7 @@ def get_laplace_opts():
     parser.set_defaults(outermost_linear=True)
     parser.set_defaults(batch_size=16384) # 65536=256*256
 
-    parser.set_defaults(save_dir='logs/image_laplace')
+    parser.set_defaults(save_dir='logs/poisson_laplace')
     parser.add_argument('--data_path', type=str, default='data/possion_reconstruction/01.png',
                         help='path to the image to reconstruct')
     return parser.parse_args()

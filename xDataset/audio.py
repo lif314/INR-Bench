@@ -1,11 +1,11 @@
 import torch
 from torch.utils.data import Dataset
-import scipy.io.wavfile as wavfile
 import numpy as np
+import soundfile as sf
 
 class AudioDataset(Dataset):
     def __init__(self, wav_path: str = "data/audio/gt_bach.wav"):
-        rate, data = wavfile.read(wav_path)
+        data, rate = sf.read(wav_path, dtype='float32')
         
         amplitude = data.astype(np.float32)
         scale = np.max(np.abs(amplitude))

@@ -6,8 +6,8 @@ def get_inpainting_opts():
     get_opts_common(parser)
     parser.set_defaults(in_features=2)
     parser.set_defaults(out_features=3)
-    parser.set_defaults(input_grid_size=3)
-    parser.set_defaults(hidden_grid_size=5)
+    parser.set_defaults(input_grid_size=64)
+    parser.set_defaults(hidden_grid_size=16)
     parser.set_defaults(output_grid_size=8)
 
     # siren
@@ -22,7 +22,8 @@ def get_inpainting_opts():
     parser.add_argument('--sampling_ratio', type=float, default=0.2,
                         help='The percentage of pixels used for training')
     parser.set_defaults(save_dir='logs/image_inpainting')
-    parser.add_argument('--image_path', type=str, default='data/inpainting/celtic_spiral_knot.jpg',
+    # celtic_spiral_knot
+    parser.add_argument('--image_path', type=str, default='data/image_inpainting/01.jpg',
                         help='path to the image to inpaint')
    
     return parser.parse_args()

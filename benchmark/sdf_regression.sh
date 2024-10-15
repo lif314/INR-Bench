@@ -1,15 +1,15 @@
 #!/bin/bash
 export CUDA_VISIBLE_DEVICES=1
 
-# dataseq=('lucy' 'armadillo' 'statuette' 'dragon')
-dataseq=('dragon')
+dataseq=('lucy' 'armadillo' 'statuette' 'dragon')
+# dataseq=('dragon')
 
 
 # pes=(NeRF RFF None)
-pes=(NeRF)
+pes=(None)
 
 activations=(
-    relu
+    scaled-sine
 )
 
 for dataname in "${dataseq[@]}"

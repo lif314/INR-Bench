@@ -51,12 +51,8 @@ class CTCoordSystem(BaseCoordSystem):
         # Compute the sinogram of output
         sinogram_pred = radon(model_output, self.thetas)
 
-        if hparams.arch=='bacon':
-            loss = sum(mse(x, batch['gt_sinogram']) for x in sinogram_pred)
-            psnr_ = psnr(model_output[-1], batch['gt_image'])
-        else:
-            loss = mse(sinogram_pred, batch['gt_sinogram'])
-            psnr_ = psnr(model_output, batch['gt_image'])
+        loss = mse(sinogram_pred, batch['gt_sinogram'])
+        psnr_ = psnr(model_output, batch['gt_image'])
 
         log = {'val_loss': loss,
                'val_psnr': psnr_,
@@ -64,12 +60,8 @@ class CTCoordSystem(BaseCoordSystem):
                'gt_image': batch['gt_image']
                }
 
-        if hparams.arch=='bacon':
-            log['pred_sinogram'] = sinogram_pred[-1]
-            log['model_output'] = model_output[-1]
-        else:
-            log['pred_sinogram'] = sinogram_pred
-            log['model_output'] = model_output
+        log['pred_sinogram'] = sinogram_pred
+        log['model_output'] = model_output
 
         self.validation_step_outputs = log
 
@@ -101,6 +93,22 @@ class CTCoordSystem(BaseCoordSystem):
 
         self.log('val/loss', val_loss, prog_bar=True)
         self.log('val/psnr', val_psnr, prog_bar=True)
+
+        if self.hparams.save_vis and  (self.current_epoch+1) % self.hparams.vis_every == 0:
+            import os
+            from torchvision.utils import save_image
+            pred_path = os.path.join(self.logger.log_dir, "pred")
+            os.makedirs(pred_path, exist_ok=True)
+            
+            metrics_txt = []
+            metrics_txt.append(f"epoch: {self.current_epoch}\n")
+            metrics_txt.append(f"val/psnr:  {val_psnr}\n\n")
+
+            with open(os.path.join(self.logger.log_dir, "metrics.txt"), "a") as file:
+                file.writelines(metrics_txt)
+
+            save_image(rec_image[0][0], os.path.join(pred_path, f"pred_{self.current_epoch}.png"))
+
         
         self.validation_step_outputs = {}  # free memory
 

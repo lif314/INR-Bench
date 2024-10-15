@@ -18,11 +18,11 @@ from base_coord_system import BaseCoordSystem, run_main
 
 class ImgSRCoordSystem(BaseCoordSystem):
     def setup(self, stage=None):
-        self.lr_dataset = SRImageDataset(hparams.image_path,
+        self.lr_dataset = SRImageDataset(hparams.data_path,
                                         split='train',
                                         upscale_factor=hparams.upscale_factor)
         self.lr_hw = self.lr_dataset.lr_hw
-        self.hr_dataset = SRImageDataset(hparams.image_path,
+        self.hr_dataset = SRImageDataset(hparams.data_path,
                                         split='val',
                                         upscale_factor=hparams.upscale_factor)
         self.hr_hw = self.hr_dataset.hr_hw
@@ -79,6 +79,13 @@ class ImgSRCoordSystem(BaseCoordSystem):
                                             torch.stack([lr_gt, lr_pred]),
                                             self.global_step)
             
+            if self.hparams.save_vis and  (self.current_epoch+1) % self.hparams.vis_every == 0:
+                import os
+                from torchvision.utils import save_image
+                pred_path = os.path.join(self.logger.log_dir, "pred_lr")
+                os.makedirs(pred_path, exist_ok=True)
+                save_image(lr_pred, os.path.join(pred_path, f"pred_lr_{self.current_epoch}.png"))
+            
             self.training_step_outputs.clear()
 
     def validation_step(self, batch, batch_idx):
@@ -121,6 +128,22 @@ class ImgSRCoordSystem(BaseCoordSystem):
         self.log('val(hr)/loss', mean_loss, prog_bar=True)
         self.log('val(hr)/psnr', mean_psnr_hr, prog_bar=True)
         self.log('val(hr)/ssim', ms_ssim, prog_bar=True)
+
+        if self.hparams.save_vis and  (self.current_epoch+1) % self.hparams.vis_every == 0:
+            import os
+            from torchvision.utils import save_image
+            pred_path = os.path.join(self.logger.log_dir, "pred_hr")
+            os.makedirs(pred_path, exist_ok=True)
+            
+            metrics_txt = []
+            metrics_txt.append(f"epoch: {self.current_epoch}\n")
+            metrics_txt.append(f"val(hr)/psnr:  {mean_psnr_hr}\n")
+            metrics_txt.append(f"val(hr)/ssim:  {ms_ssim.item()}\n\n")
+
+            with open(os.path.join(self.logger.log_dir, "metrics.txt"), "a") as file:
+                file.writelines(metrics_txt)
+
+            save_image(hr_pred, os.path.join(pred_path, f"pred_hr_{self.current_epoch}.png"))
         
         self.validation_step_outputs.clear()  # free memory
 

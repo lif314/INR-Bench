@@ -17,13 +17,12 @@ def get_sr_opts():
     parser.set_defaults(omega_0=30.)
     parser.set_defaults(outermost_linear=True)
    
-    parser.set_defaults(check_val_every_n_epoch=100)
     parser.set_defaults(save_dir='logs/image_super_resolution')
-    parser.add_argument('--eval_train_every_epoch', type=int, default=100, # 100
+    parser.add_argument('--eval_train_every_epoch', type=int, default=20, # 100
                         help='')
     parser.add_argument('--upscale_factor', type=int, default=4,
                         help='Upscale factor for super-resolution (e.g., 4x larger output)')
-    parser.add_argument('--image_path', type=str, default='data/sr/0882.png',
+    parser.add_argument('--data_path', type=str, default='data/image_super_resolution/01.png',
                         help='path to the image to reconstruct')
    
     return parser.parse_args()

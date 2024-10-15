@@ -21,7 +21,7 @@ def get_ct_opts():
     parser.set_defaults(img_wh=[256, 256])
     parser.set_defaults(save_dir='logs/ct_reconstruction')
     # data/ct_reconstruction/LIDC-IDRI-slices/LIDC-IDRI-0001/nodule-0/images/slice-0.png
-    parser.add_argument('--data_path', type=str, default='data/ct/img_377.png',
+    parser.add_argument('--data_path', type=str, default='data/ct_reconstruction/img_377.png',
                         help='path to the image to reconstruct')
     parser.add_argument('--proj', type=int, default=150, help='Number of CT measurements')
 

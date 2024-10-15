@@ -1,5 +1,6 @@
 import os
 import abc
+import torch
 
 # datasets
 from torch.utils.data import DataLoader
@@ -12,38 +13,6 @@ from pytorch_lightning import LightningModule, Trainer, seed_everything
 from pytorch_lightning.callbacks import TQDMProgressBar
 from pytorch_lightning.callbacks.early_stopping import EarlyStopping
 from pytorch_lightning.loggers import TensorBoardLogger
-
-import torch
-# from torch._C import dtype
-# from typing import Dict
-
-# DTYPE_BIT_SIZE: Dict[dtype, int] = {
-#     torch.float32: 32,
-#     torch.float: 32,
-#     torch.float64: 64,
-#     torch.double: 64,
-#     torch.float16: 16,
-#     torch.half: 16,
-#     torch.bfloat16: 16,
-#     torch.complex32: 32,
-#     torch.complex64: 64,
-#     torch.complex128: 128,
-#     torch.cdouble: 128,
-#     torch.uint8: 8,
-#     torch.int8: 8,
-#     torch.int16: 16,
-#     torch.short: 16,
-#     torch.int32: 32,
-#     torch.int: 32,
-#     torch.int64: 64,
-#     torch.long: 64,
-#     torch.bool: 1
-# }
-
-# def model_size_in_bits(model):
-#     """Calculate total number of bits to store `model` parameters and buffers."""
-#     return sum(sum(t.nelement() * DTYPE_BIT_SIZE[t.dtype] for t in tensors)
-#                for tensors in (model.parameters(), model.buffers()))
 
 class BaseCoordSystem(LightningModule, abc.ABC):
     def __init__(self, hparams):
@@ -58,9 +27,6 @@ class BaseCoordSystem(LightningModule, abc.ABC):
         self.model = INR(hparams)
 
         print("Model: ", self.model)
-        # Calculate model size. Divide by 8000 to go from bits to kB
-        # model_size = model_size_in_bits(self.model) / 8000.
-        # print(f'Model size: {model_size:.1f} KB')
 
     def forward(self, x):
         return self.model(x)
@@ -118,6 +84,25 @@ class BaseCoordSystem(LightningModule, abc.ABC):
     @abc.abstractmethod
     def on_validation_epoch_end(self):
         pass
+
+    def compute_ntk(self, X):
+        """Compute the Neural Tangent Kernel (NTK).
+        x: [B, N]
+        """
+        X.requires_grad = True
+        jacobian = torch.autograd.functional.jacobian(lambda x: self.model(x), X) # [B, out_dim, in_dim]
+        ntk = jacobian.permute(0, 2, 1) @ jacobian # [B, out_dim, out_dim]
+        
+        return ntk.mean(dim=0) # [out_dim, out_dim]
+    
+    def compute_ntk_eigenvalues(self, ntk):
+        if ntk.is_cuda:
+            eigenvalues, _ = torch.linalg.eigvalsh(ntk)
+        else:
+            from scipy.linalg import eigh
+            eigenvalues = eigh(ntk.cpu().numpy())[0]
+        
+        return eigenvalues
 
 def run_main(system, hparams):
     seed_everything(42, workers=True)

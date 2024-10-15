@@ -24,12 +24,8 @@ class ImgDenoiseCoordSystem(BaseCoordSystem):
     def training_step(self, batch, batch_idx):
         rgb_pred = self(batch['uv'])['model_out']
 
-        if hparams.arch=='bacon':
-            loss = sum(mse(x, batch['gt_noise']) for x in rgb_pred)
-            psnr_ = psnr(rgb_pred[-1], batch['gt_noise'])
-        else:
-            loss = mse(rgb_pred, batch['gt_noise'])
-            psnr_ = psnr(rgb_pred, batch['gt_noise']) # [N. 3]
+        loss = mse(rgb_pred, batch['gt_noise'])
+        psnr_ = psnr(rgb_pred, batch['gt_noise']) # [N. 3]
 
         self.log('lr', self.opt.param_groups[0]['lr'])
         self.log('train/loss', loss)
@@ -40,24 +36,16 @@ class ImgDenoiseCoordSystem(BaseCoordSystem):
     def validation_step(self, batch, batch_idx):
         rgb_pred = self(batch['uv'])['model_out']
 
-        if hparams.arch=='bacon':
-            loss = mse(rgb_pred[-1], batch['gt_noise'], reduction='none')
-            # reconstruction PSNR
-            rec_mse = mse(rgb_pred[-1], batch['gt_rgb'], reduction='none')
-        else:
-            loss = mse(rgb_pred, batch['gt_noise'], reduction='none')
-            # reconstruction PSNR
-            rec_mse = mse(rgb_pred, batch['gt_rgb'], reduction='none')
+        loss = mse(rgb_pred, batch['gt_noise'], reduction='none')
+        # reconstruction PSNR
+        rec_mse = mse(rgb_pred, batch['gt_rgb'], reduction='none')
 
         log = {'val_loss': loss,
                'rec_mse': rec_mse,
                'gt_rgb': batch['gt_rgb'],
-               'gt_noise': batch['gt_noise']}
-
-        if hparams.arch=='bacon':
-            log['rgb_pred'] = rgb_pred[-1]
-        else:
-            log['rgb_pred'] = rgb_pred
+               'gt_noise': batch['gt_noise'],
+               'rgb_pred':  rgb_pred
+            }
 
         self.validation_step_outputs.append(log)
 
@@ -80,32 +68,36 @@ class ImgDenoiseCoordSystem(BaseCoordSystem):
         rgb_gt = rearrange(rgb_gt, '(h w) c -> c h w',
                              h=self.img_wh[1],
                              w=self.img_wh[0])
-
-        im_noisy = (noise_gt - noise_gt.min()) / (noise_gt.max() - noise_gt.min())
-        im_denoised = (rgb_pred - rgb_pred.min()) / (rgb_pred.max() - rgb_pred.min()) # [3, H, W]
-
-        # fig, axes = plt.subplots(1, 3, figsize=(10, 10))
-        # axes[0].set_title('Ground Truth')
-        # axes[0].imshow(rgb_gt.detach().permute(1, 2, 0).cpu().numpy())
-        # axes[0].axis('off')
-        # axes[1].set_title('Noisy Image')
-        # axes[1].imshow(im_noisy.detach().permute(1, 2, 0).cpu().numpy())
-        # axes[1].axis('off')
-        # axes[2].set_title('Denoised')
-        # axes[2].imshow(denoised_img.detach().permute(1, 2, 0).cpu().numpy())
-        # axes[2].axis('off')
-        # self.logger.experiment.add_figure('val/gt_noise_denoise',
-        #                                   fig,
-        #                                   self.global_step)
         
         self.logger.experiment.add_images('val/gt_noise_denoise',
-                                          torch.stack([rgb_gt, im_noisy, im_denoised]),
+                                          torch.stack([rgb_gt, noise_gt, rgb_pred]),
                                           self.global_step)
 
         self.log('val/loss', mean_loss, prog_bar=True)
         self.log('val/psnr', mean_psnr, prog_bar=True)
         self.log('val/rec_psnr', rec_mean_psnr, prog_bar=True)
-        
+
+        if self.hparams.save_vis and  (self.current_epoch+1) % self.hparams.vis_every == 0:
+            import os
+            from torchvision.utils import save_image
+            pred_path = os.path.join(self.logger.log_dir, "pred")
+           
+            os.makedirs(pred_path, exist_ok=True)
+            
+            
+            metrics_txt = []
+            metrics_txt.append(f"epoch: {self.current_epoch}\n")
+            metrics_txt.append(f"gtnoise_pred_psnr:  {mean_psnr}\n")
+            metrics_txt.append(f"gt_pred_psnr:  {mean_psnr}\n\n")
+
+            with open(os.path.join(self.logger.log_dir, "metrics.txt"), "a") as file:
+                file.writelines(metrics_txt)
+
+            save_image(rgb_pred, os.path.join(pred_path, f"pred_{self.current_epoch}.png"))
+
+            if (self.current_epoch+1) == self.hparams.vis_every:          
+                save_image(noise_gt, os.path.join(self.logger.log_dir, f"gt_noise.png"))
+            
         self.validation_step_outputs.clear()  # free memory
 
 if __name__ == '__main__':

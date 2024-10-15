@@ -1,11 +1,14 @@
 import argparse
+from xConfig.common import get_opts_common
 
 def get_ngp_nerf_opts():
     parser = argparse.ArgumentParser()
+    get_opts_common(parser)
 
     # dataset parameters
-    parser.add_argument('--root_dir', type=str, required=True,
+    parser.add_argument('--data_path', type=str, default='', required=True,
                         help='root directory of dataset')
+    
     parser.add_argument('--dataset_name', type=str, default='nerf',
                         choices=['nerf', 'nsvf', 'colmap', 'nerfpp', 'rtmv'],
                         help='which dataset to train/test')
