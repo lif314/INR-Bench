@@ -1,5 +1,5 @@
 from functools import partial
-from typing import Literal, Optional, Set, Tuple
+from typing import Optional
 from jaxtyping import Float
 from torch import Tensor, nn
 from xModel.xMLP.weight_init import *
@@ -20,65 +20,70 @@ class CoordinateMLP(nn.Module):
                  out_activation: Optional[nn.Module] = None,
                  **kwargs):
         super().__init__()
+        self.out_activation = out_activation
+        self.act = act
 
         nls_and_inits = \
         {
+            # ReLU
             'relu':(nn.ReLU(inplace=True), init_weights_normal),
-            'sigmoid':(nn.Sigmoid(), init_weights_xavier),
-            'sine':(SineActivation(a=kwargs['a'], w0=kwargs['sine_w0'], trainable=False), partial(init_weights_sine, w0=kwargs['sine_w0'])),
-            'scaled-sine':(ScaledSineActivation(w0=kwargs['sine_w0'],trainable=True), partial(init_weights_sine, w0=kwargs['sine_w0'])),
-            'tanh':(nn.Tanh(), init_weights_xavier),
-            'selu':(nn.SELU(inplace=True), init_weights_selu),
-            'gelu': (nn.GELU(), None),
-            'elu':(nn.ELU(inplace=True), init_weights_elu),
             'prelu':(nn.PReLU(), init_weights_normal),
+            'selu':(nn.SELU(inplace=True), init_weights_normal), # normal('relu') is better than normal('selu')
+            'gelu': (nn.GELU(), init_weights_normal),
+            'elu':(nn.ELU(inplace=True), init_weights_elu),
+            "blu": (BLU(), init_weights_normal),
+            "pelu": (PELU(tune_alpha=act_trainable, tune_beta=act_trainable), init_weights_normal),
+            "rrelu": (nn.RReLU(inplace=True), init_weights_normal),
+            "relu6": (nn.ReLU6(inplace=True), init_weights_normal),
+            "leakyrelu": (nn.LeakyReLU(), partial(init_weights_normal, nonlinearity='leaky_relu')),
+            "smoothedrelu": (SmoothedReLU(), init_weights_normal),
             'silu':(nn.SiLU(inplace=True), init_weights_normal),
-            'softplus':(nn.Softplus(), init_weights_normal),
-            'swish': (SwishActivation(), init_weights_selu),
-            'msoftplus': (MSoftplusActivation(), init_weights_normal),
-            'sinc':(SincActivation(a=kwargs['a'], trainable=act_trainable), init_weights_normal),
-            'gaussian':(GaussianActivation(a=kwargs['a'], trainable=act_trainable), init_weights_normal),
-            'quadratic':(QuadraticActivation(a=kwargs['a'], trainable=act_trainable), init_weights_normal),
-            'multi-quadratic':(MultiQuadraticActivation(a=kwargs['a'], trainable=act_trainable), init_weights_normal),
-            'laplacian':(LaplacianActivation(a=kwargs['a'], trainable=act_trainable), init_weights_normal),
-            'super-gaussian':(SuperGaussianActivation(a=kwargs['a'], b=kwargs['b'], trainable=act_trainable), init_weights_normal),
-            'expsin':(ExpSinActivation(a=kwargs['a'], trainable=act_trainable), init_weights_normal),
-            'gabor-wavelet':(WireActivation(trainable=True), init_weights_normal),
-            "softexp": (SoftExponential(), None),
-            "blu": (BLU(), None),
-            "aplu": (APLU(), None),
-            "pelu": (PELU(), None),
-            "rrelu": (nn.RReLU(inplace=True), None),
-            "hardtanh": (nn.Hardtanh(inplace=True), None),
-            "relu6": (nn.ReLU6(inplace=True), None),
-            "hardsigmoid": (nn.Hardsigmoid(), None),
-            "hardswish": (nn.Hardswish(), None),
-            "celu": (nn.CELU(), None),
-            "hardshrink": (nn.Hardshrink(), None),
-            "leakyrelu": (nn.LeakyReLU(), None),
-            "logsigmoid": (nn.LogSigmoid(), None),
-            "softshrink": (nn.Softshrink(), None),
-            "softsign": (nn.Softsign(), None),
-            "tanhshrink": (nn.Tanhshrink(), None),
-            "smoothedrelu": (SmoothedReLU(), None),
+            # Sine
+            'sine':(SineActivation(w=kwargs['sine_w'], trainable=act_trainable), partial(init_weights_sine, w=kwargs['sine_w'])),
+            'scaled-sine':(ScaledSineActivation(w=kwargs['sine_w'],trainable=True), partial(init_weights_sine, w=kwargs['sine_w'])),
+            "dualrbf": (DualRbf(trainable=act_trainable), None),
+            # Gaussian
+            'gaussian':(GaussianActivation(a=kwargs['gaussian_a'], trainable=act_trainable), init_weights_normal), # # normal init is more better than xavier
+            'laplacian':(LaplacianActivation(a=kwargs['gaussian_a'], trainable=act_trainable), init_weights_normal),
+            'super-gaussian':(SuperGaussianActivation(a=kwargs['gaussian_a'], b=kwargs['gaussian_b'], trainable=act_trainable), init_weights_normal),
+            # Quadratic
+            'quadratic':(QuadraticActivation(a=kwargs['quadratic_a'], trainable=act_trainable), init_weights_normal),
+            'multi-quadratic':(MultiQuadraticActivation(a=kwargs['quadratic_a'], trainable=act_trainable), init_weights_normal),
+            # Exp * Sine(Cos)
+            'expsin':(ExpSinActivation(a=kwargs['gabor_a'], trainable=act_trainable), init_weights_normal), # a=1.0 is better
+            'realgabor':(RealGaborActivation(a=kwargs['gabor_a'], b=kwargs['gabor_b'], trainable=act_trainable), init_weights_normal),
             "gabor": (Gabor(), None),
-            "dualrbf": (DualRbf(), None)
+            'sinc':(SincActivation(), init_weights_normal),
+            # complex need new model arch
+            # 'complexgabor':(ComplexGaborActivation(trainable=False), init_weights_normal),
+            # Others
+            'sigmoid':(nn.Sigmoid(), partial(init_weights_normal, nonlinearity='sigmoid')),
+            'tanh':(nn.Tanh(), init_weights_normal), # normal init is more better than xavier
+            'softplus':(nn.Softplus(), init_weights_normal), # normal init is more better than xavier
+            'swish': (SwishActivation(), init_weights_normal), # normal init is more better than init_weights_selu
+            'msoftplus': (MSoftplusActivation(), init_weights_normal),
+            "softexp": (SoftExponential(), None),
+            "hardtanh": (nn.Hardtanh(inplace=True), init_weights_normal), # normal is better
         }
 
         nl,  self.weight_init = nls_and_inits[act]
+
+        # First layer init for Sine-type activation functions
+        self.first_sine_nl = None
+        self.first_layer_init = None
         if(act == 'sine' or act == "scaled-sine"):
-                self.first_layer_init = init_weights_sine_first
-        else:
-            self.first_layer_init = None
+            self.first_layer_init = init_weights_sine_first
+            if kwargs['sine_w0'] != kwargs['sine_w']:
+                self.first_sine_nl = SineActivation(w=kwargs['sine_w0'])
     
         self.net = []
         if norm_type == 'none':
             self.net.append(nn.Sequential(
                 nn.Linear(in_features, hidden_features),
-                nl
+                nl if self.first_sine_nl == None else self.first_sine_nl
             ))
 
-            for i in range(hidden_layers):
+            for _ in range(hidden_layers):
                 self.net.append(nn.Sequential(
                     nn.Linear(hidden_features, hidden_features),
                     nl
@@ -87,16 +92,15 @@ class CoordinateMLP(nn.Module):
             self.net.append(nn.Sequential(
                 nn.Linear(in_features, hidden_features),
                 norm_factory(norm_type, dim=hidden_features),
-                nl
+                nl if self.first_sine_nl == None else self.first_sine_nl
             ))
 
-            for i in range(hidden_layers):
+            for _ in range(hidden_layers):
                 self.net.append(nn.Sequential(
                     nn.Linear(hidden_features, hidden_features),
                     norm_factory(norm_type, dim=hidden_features),
                     nl
                 ))
-
 
         if outermost_linear:
             self.net.append(nn.Sequential(
@@ -127,6 +131,8 @@ class CoordinateMLP(nn.Module):
         x = self.net(x)
         if self.out_activation is not None:
             x = self.out_activation(x)
+        if self.act == "complexgabor":
+            return x.real
         return x
 
 # from https://github.com/boschresearch/multiplicative-filter-networks/blob/main/mfn/mfn.py    

@@ -29,37 +29,3 @@ class Cheby2KANLayer(nn.Module):
         y = torch.einsum('bid,iod->bo', cheby2, self.cheby2_coeffs)  # shape = (batch_size, outdim)
         y = y.view(-1, self.outdim)
         return y
-
-# To avoid gradient vanishing caused by tanh
-class Cheby2KANLayerWithNorm(nn.Module):
-    def __init__(self, input_dim, output_dim, degree):
-        super(Cheby2KANLayerWithNorm, self).__init__()
-        self.layer = Cheby2KANLayer(input_dim=input_dim, output_dim=output_dim, degree=degree)
-        self.layer_norm = nn.LayerNorm(output_dim) # To avoid gradient vanishing caused by tanh
-
-    def forward(self, x):
-        x = self.layer(x)
-        x = self.layer_norm(x)
-        return x
-    
-class Chebyshev2_KAN(nn.Module):
-    def __init__(
-        self,
-        layers_hidden: List[int],
-        degree: int = 4,
-        grid_size: int = 8, # placeholder
-        spline_order=0. # placehold
-    ) -> None:
-        super().__init__()
-        self.layers = nn.ModuleList([
-            Cheby2KANLayerWithNorm(
-                input_dim=in_dim,
-                output_dim=out_dim,
-                degree=degree,
-            ) for in_dim, out_dim in zip(layers_hidden[:-1], layers_hidden[1:])
-        ])
-
-    def forward(self, x):
-        for layer in self.layers:
-            x = layer(x)
-        return x

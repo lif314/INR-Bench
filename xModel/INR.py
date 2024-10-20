@@ -13,7 +13,8 @@ class INR(nn.Module):
         elif hparams.pe == "NeRF":
             pos_encode_configs = {'type':'frequency',
                                   'use_nyquist': True,
-                                  'mapping_input': hparams.batch_size,
+                                   #   For Ct recon
+                                  'mapping_input': hparams.batch_size if hparams.batch_size!=1 else hparams.proj,
                                   'num_frequencies': hparams.num_frequencies}
         elif hparams.pe == "RFF":
             pos_encode_configs = {'type':'gaussian',
@@ -35,23 +36,25 @@ class INR(nn.Module):
 
         # Model
         if hparams.arch == "mlp":
-            kwargs = {'a': hparams.a, 'b': hparams.b, 'sine_w0': hparams.sine_w0}
-
-            if hparams.act == "mfn":
-                pass
-            elif hparams.act == "bacon":
-                pass
-            else:
-                self.net = CoordinateMLP(in_features=in_features,
-                            out_features=hparams.out_features,
-                            hidden_layers=hparams.mlp_hidden_layers,
-                            hidden_features=hparams.mlp_hidden_features,
-                            act=hparams.act,
-                            act_trainable=hparams.act_trainable,
-                            outermost_linear=True,
-                            norm_type=hparams.norm,
-                            **kwargs
-                        )
+            kwargs = {
+                      'sine_w0': hparams.sine_w0,
+                      'sine_w': hparams.sine_w,
+                      'gaussian_a': hparams.gaussian_a,
+                      'gaussian_b': hparams.gaussian_b,
+                      'quadratic_a': hparams.quadratic_a,
+                      'gabor_a': hparams.gabor_a,
+                      'gabor_b': hparams.gabor_b,
+                    }
+            self.net = CoordinateMLP(in_features=in_features,
+                        out_features=hparams.out_features,
+                        hidden_layers=hparams.mlp_hidden_layers,
+                        hidden_features=hparams.mlp_hidden_features,
+                        act=hparams.act,
+                        act_trainable=hparams.act_trainable,
+                        outermost_linear=True,
+                        norm_type=hparams.norm,
+                        **kwargs
+                    )
         elif hparams.arch == 'kan':
             self.net = CoordinateKAN(in_features=in_features,
                         hidden_features=hparams.kan_hidden_features,
@@ -64,8 +67,40 @@ class INR(nn.Module):
                         norm_type=hparams.norm,
                         outermost_linear=False,
                     )
-            
-            
+        elif hparams.arch == 'kan_mlp':
+            kwargs = {
+                      'sine_w0': hparams.sine_w0,
+                      'sine_w': hparams.sine_w,
+                      'gaussian_a': hparams.gaussian_a,
+                      'gaussian_b': hparams.gaussian_b,
+                      'quadratic_a': hparams.quadratic_a,
+                      'gabor_a': hparams.gabor_a,
+                      'gabor_b': hparams.gabor_b,
+                    }
+            kan_net = CoordinateKAN(
+                        in_features=in_features,
+                        hidden_features=hparams.kan_hidden_features,
+                        hidden_layers=hparams.kan_hidden_layers,
+                        out_features=hparams.kan_hidden_features,
+                        input_grid_size=hparams.input_grid_size,
+                        hidden_grid_size=hparams.hidden_grid_size,
+                        output_grid_size=hparams.output_grid_size,
+                        basis=hparams.kan_act,
+                        norm_type=hparams.norm,
+                        outermost_linear=False,
+                    )
+            mlp_net = CoordinateMLP(
+                        in_features=hparams.kan_hidden_features,
+                        out_features=hparams.out_features,
+                        hidden_layers=hparams.mlp_hidden_layers,
+                        hidden_features=hparams.mlp_hidden_features,
+                        act=hparams.mlp_act,
+                        act_trainable=hparams.act_trainable,
+                        outermost_linear=True,
+                        norm_type=hparams.norm,
+                        **kwargs
+            )
+            self.net = nn.Sequential(kan_net, mlp_net)
 
     def forward(self, x):
         """

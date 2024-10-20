@@ -17,21 +17,6 @@ def get_ngp_nerf_opts():
                         help='use which split to train')
     parser.add_argument('--downsample', type=float, default=1.0,
                         help='downsample factor (<=1.0) for the images')
-    
-    parser.add_argument('--arch', type=str, default='mlp',
-                    choices=['mlp', 'kan'],
-                    help='model structure')
-    
-    parser.add_argument('--act', type=str, default='relu',
-                    choices=['fourier', 'chebyshev', 'chebyshev2', 'dog', 'shannon', 
-                             'jacobi', 'bsrbf',
-                             'rbf', 'grbf', 'hyper', 'bspline', 'siren', 'wire', 'incode',
-                            'sine', 'sine_normal', 'sine_xavier', 'gabor-wavelet', 'learnable-sine',
-                            'relu', 'prelu', 'selu', 'tanh',
-                            'sigmoid', 'silu', 'softplus', 'elu',
-                            'sinc', 'gaussian', 'quadratic',
-                            'multi-quadratic', 'laplacian', 'super-gaussian', 'expsin'],
-                    help='network structure')
 
     # model parameters
     parser.add_argument('--scale', type=float, default=0.5,
@@ -45,7 +30,6 @@ def get_ngp_nerf_opts():
                         0 to disable (default), to enable,
                         a good value is 1e-3 for real scene and 1e-2 for synthetic scene
                         ''')
-
     # training options
     parser.add_argument('--batch_size', type=int, default=8192,
                         help='number of rays in a batch')
@@ -91,5 +75,6 @@ def get_ngp_nerf_opts():
                         help='pretrained checkpoint to load (including optimizers, etc)')
     parser.add_argument('--weight_path', type=str, default=None,
                         help='pretrained checkpoint to load (excluding optimizers, etc)')
+    
 
     return parser.parse_args()

@@ -31,39 +31,3 @@ class GegenbauerKANLayer(nn.Module):
 
         y = torch.einsum('bid,iod->bo', gegenbauer, self.gegenbauer_coeffs)
         return y.view(-1, self.output_dim)
-
-# To avoid gradient vanishing caused by tanh
-class GegenbauerKANLayerWithNorm(nn.Module):
-    def __init__(self, input_dim, output_dim, degree, alpha_param):
-        super(GegenbauerKANLayerWithNorm, self).__init__()
-        self.layer = GegenbauerKANLayer(input_dim=input_dim, output_dim=output_dim, degree=degree, alpha_param=alpha_param)
-        self.layer_norm = nn.LayerNorm(output_dim) # To avoid gradient vanishing caused by tanh
-
-    def forward(self, x):
-        x = self.layer(x)
-        x = self.layer_norm(x)
-        return x
-    
-class Gegenbauer_KAN(nn.Module):
-    def __init__(
-        self,
-        layers_hidden: List[int],
-        degree: int = 4,
-        alpha= 3.,
-        grid_size: int = 8, # placeholder
-        spline_order=0. # placehold
-    ) -> None:
-        super().__init__()
-        self.layers = nn.ModuleList([
-            GegenbauerKANLayerWithNorm(
-                input_dim=in_dim,
-                output_dim=out_dim,
-                degree=degree,
-                alpha_param=alpha
-            ) for in_dim, out_dim in zip(layers_hidden[:-1], layers_hidden[1:])
-        ])
-
-    def forward(self, x):
-        for layer in self.layers:
-            x = layer(x)
-        return x

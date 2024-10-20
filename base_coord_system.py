@@ -10,7 +10,7 @@ from xModel.INR import INR
 
 # pytorch lightning
 from pytorch_lightning import LightningModule, Trainer, seed_everything
-from pytorch_lightning.callbacks import TQDMProgressBar
+from pytorch_lightning.callbacks import TQDMProgressBar, ModelCheckpoint
 from pytorch_lightning.callbacks.early_stopping import EarlyStopping
 from pytorch_lightning.loggers import TensorBoardLogger
 
@@ -68,9 +68,14 @@ class BaseCoordSystem(LightningModule, abc.ABC):
         
         elif self.hparams.opt == "lbfgs":
             from torch.optim import LBFGS
-            self.opt = LBFGS(params=self.model.parameters(), lr=self.hparams.lr, 
-                                    max_iter=5000, max_eval=5000,
-                                    history_size=50, line_search_fn='strong_wolfe')
+            self.opt = LBFGS(self.model.parameters(), 
+                              lr=self.hparams.lr, 
+                              tolerance_grad=1e-32, 
+                              tolerance_change=1e-32, 
+                              history_size=10, 
+                              line_search_fn="strong_wolfe"
+                            )
+
             return [self.opt]
     
     @abc.abstractmethod
@@ -109,25 +114,33 @@ def run_main(system, hparams):
 
     torch.set_float32_matmul_precision('high')
 
+    logger = TensorBoardLogger(save_dir=hparams.save_dir,
+                               name=hparams.act,
+                               default_hp_metric=False)
+
     pbar = TQDMProgressBar(refresh_rate=1)
     early_stopping_callback = EarlyStopping(
         monitor='val/loss',
-        patience=3,
+        patience=5,
         verbose=True,
         mode='min'
     )
-    callbacks = [pbar]
+    checkpoint_callback = ModelCheckpoint(
+        monitor='val/loss',
+        dirpath=os.path.join(logger.log_dir, 'ckpt'),
+        filename='best_model_{epoch:02d}',
+        save_top_k=1,
+        mode='min',
+        verbose=False
+    )
 
-    logger = TensorBoardLogger(save_dir=os.path.join(hparams.save_dir, hparams.arch),
-                               name=hparams.act if hparams.exp_name == 'None' else hparams.exp_name,
-                               default_hp_metric=False)
+    callbacks = [pbar, early_stopping_callback, checkpoint_callback]
 
     trainer = Trainer(max_epochs=hparams.num_epochs,
                       callbacks=callbacks,
                       logger=logger,
                       enable_model_summary=True,
                       accelerator='auto',
-                    #   precision='16-true',
                       devices=1,
                       num_sanity_val_steps=0,
                       log_every_n_steps=1,

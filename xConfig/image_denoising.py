@@ -10,14 +10,21 @@ def get_denoising_opts():
     parser.set_defaults(input_grid_size=256)
     parser.set_defaults(hidden_grid_size=5)
     parser.set_defaults(output_grid_size=3)
-    
-    # siren
-    parser.set_defaults(first_omega_0=10.) # Change it from 5 to 20 according to the noise level; higher noise -> lower omega values)
-    parser.set_defaults(omega_0=30.)
-    parser.set_defaults(outermost_linear=True)
 
     parser.set_defaults(batch_size=8192*2)
     parser.set_defaults(save_dir='logs/image_denoising')
+
+     # Sine
+    parser.set_defaults(sine_w0=30.)
+    parser.set_defaults(sine_w=30.)
+    # gaussian
+    parser.set_defaults(gaussian_a=0.1)
+    parser.set_defaults(gaussian_b=1.)
+    # quadratic
+    parser.set_defaults(quadratic_a=1.0)
+    # Gabor
+    parser.set_defaults(gabor_a=1.)
+    parser.set_defaults(gabor_b=1.)
 
     # Create a noisy image using realistic sensor measurement
         # tau = photon_tau # Photon noise

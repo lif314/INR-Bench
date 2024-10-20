@@ -1,33 +1,51 @@
 #!/bin/bash
 export CUDA_VISIBLE_DEVICES=0
 
-dataseq=('0090' '0196')
+dataseq=(
+    '0055'
+)
 
 # pes=(NeRF RFF None)
-pes=(None)
+pes=(NeRF)
+
+# MLP+None 264K
+# MLP+NeRF 275K
+# MLP+RFF 
 
 activations=(
     relu
+    prelu
+    scaled-sine
+    sine
+    dualrbf
+    gaussian
+    laplacian
+    super-gaussian
+    quadratic
+    multi-quadratic
+    expsin
+    sinc
+    realgabor
+    gabor
+    sigmoid
+    tanh
 )
 
-# MLP
 for dataname in "${dataseq[@]}"
 do
     data_path=data/image_denoising/$dataname.png
     for nonlin in "${activations[@]}"
     do
-        save_dir=logs/benchmark/image_denoising/$dataname
         for pe in "${pes[@]}"
         do
+            save_dir=logs/benchmark_mlp/image_denoising/$dataname/"PE_${pe}"
             python image_denoising.py --arch mlp \
                 --act $nonlin \
                 --pe $pe \
                 --save_dir $save_dir \
-                --exp_name "${nonlin}_${pe}" \
                 --batch_size 16384 \
-                --data_path $data_path
+                --data_path $data_path \
+                --save_vis
         done
     done
 done
-
-# KAN

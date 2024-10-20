@@ -25,8 +25,8 @@ class SDFCoordSystem(BaseCoordSystem):
     def training_step(self, batch, batch_idx):
         model_output = self(batch['xyz'])['model_out']
         loss = mse(model_output, batch['gt'])
-
         iou = get_IoU(model_output, batch['gt'], hparams.mcubes_thres)
+        
         self.log('train/loss', loss, prog_bar=True)
         self.log('train/iou', iou, prog_bar=True)
 
@@ -37,35 +37,35 @@ class SDFCoordSystem(BaseCoordSystem):
 
         loss = mse(model_output, batch['gt'], reduction='none')
 
-        iou = get_IoU(model_output, batch['gt'], hparams.mcubes_thres)
-
         self.validation_step_outputs.append({'pred': model_output,
                                              'val_loss': loss,
-                                             'val_iou': iou
                                              })
 
     def on_validation_epoch_end(self):
         mean_loss = torch.cat([x['val_loss'] for x in self.validation_step_outputs]).mean()
-        mean_iou = torch.stack([x['val_iou'] for x in self.validation_step_outputs]).mean()
         
-        self.log('val/loss', mean_loss, prog_bar=True)
-        self.log('val/iou', mean_iou, prog_bar=True)
-
         # Marching and saving volumes
         model_output = torch.cat([x['pred'] for x in self.validation_step_outputs])
+        full_iou = get_IoU(model_output, self.dataset.gt, hparams.mcubes_thres)
 
-        imrec = model_output.reshape(self.H, self.W, self.T).detach().cpu().numpy()
-        
+        self.log('val/loss', mean_loss, prog_bar=True)
+        # self.log('val/iou', mean_iou, prog_bar=True)
+        self.log('val/iou', full_iou, prog_bar=True)
+
+        # detach
+        imrec = model_output.reshape(self.H, self.W, self.T)
+        imrec = imrec.detach().cpu().numpy()
+
         pred_path = os.path.join(self.logger.log_dir, 'pred')
         expname = os.path.splitext(os.path.basename(hparams.data_path))[0]
         os.makedirs(pred_path, exist_ok=True)
         save_path = os.path.join(pred_path, f'pred_{expname}_{self.current_epoch}.ply')
-
+        
         march_and_save(imrec, self.mesh_whl, hparams.mcubes_thres, save_path, True)
 
         metrics_txt = []
         metrics_txt.append(f"epoch: {self.current_epoch}\n")
-        metrics_txt.append(f"val/psnr:  {mean_iou}\n\n")
+        metrics_txt.append(f"val/psnr:  {full_iou}\n\n")
 
         with open(os.path.join(self.logger.log_dir, "metrics.txt"), "a") as file:
             file.writelines(metrics_txt)

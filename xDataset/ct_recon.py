@@ -44,8 +44,8 @@ class CTImageDataset(Dataset):
         self.coords = get_coords(H, W, dim=2) # [65536, 2]
 
         gt = torch.tensor(im)[None,  None, ...]
-        sinogram = radon(gt, thetas)
-        self.sinogram_gt = torch.tensor(sinogram) # # [150, 256]
+        self.sinogram_gt = radon(gt, thetas)
+        # self.sinogram_gt = torch.tensor(sinogram) # # [150, 256]
         
         self.thetas = thetas.cuda()  # [250]
         self.gt_image = gt.squeeze(0) # [1, 1, 256, 256]
@@ -57,7 +57,7 @@ class CTImageDataset(Dataset):
         
     def __len__(self):
         return 1
-
+    
     def __getitem__(self, idx: int):
         return {"uv": self.coords, "gt_sinogram": self.sinogram_gt,
                 "gt_image": self.gt_image}

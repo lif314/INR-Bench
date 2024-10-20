@@ -14,7 +14,8 @@ class SineKANLayer(torch.nn.Module):
         self.add_bias = add_bias
         self.input_dim = input_dim
         self.output_dim = output_dim
-        self.A, self.K, self.C = 0.9724108095811765, 0.9884401790754128, 0.999449553483052
+        # self.A, self.K, self.C = 0.9724108095811765, 0.9884401790754128, 0.999449553483052
+        self.A, self.K, self.C = 1.0, 1.0, 1.0
         
         self.grid_norm_factor = (torch.arange(grid_size) + 1)
         self.grid_norm_factor = self.grid_norm_factor.reshape(1, 1, grid_size)

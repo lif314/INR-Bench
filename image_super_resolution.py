@@ -42,24 +42,19 @@ class ImgSRCoordSystem(BaseCoordSystem):
                           pin_memory=True)
 
     def training_step(self, batch, batch_idx):
-        rec_lr = self(batch['uv'])['model_out']
+        pred_lr = self(batch['uv'])['model_out']
 
-        if hparams.arch=='bacon':
-            loss = sum(mse(x, batch['rgb']) for x in rec_lr)
-            psnr_ = psnr(rec_lr[-1], batch['rgb'])
-        else:
-            loss = mse(rec_lr, batch['rgb'])
-            psnr_ = psnr(rec_lr, batch['rgb']) # [N. 3]
+    
+        loss = mse(pred_lr, batch['rgb'])
+        psnr_ = psnr(pred_lr, batch['rgb']) # [N. 3]
 
-        self.log('lr', self.opt.param_groups[0]['lr'])
-        self.log('train(lr)/loss', loss)
+        self.log('train(lr)/loss', loss, prog_bar=True)
         self.log('train(lr)/psnr', psnr_, prog_bar=True)
 
         with torch.no_grad():
             if (self.current_epoch + 1) % hparams.eval_train_every_epoch == 0:
                 self.training_step_outputs.append({'lr_gt': batch['rgb'],
-                                                   'lr_pred':  rec_lr[-1] if hparams.arch=='bacon' else rec_lr})
-
+                                                   'lr_pred': pred_lr})
         return loss
 
     @torch.no_grad()
@@ -79,7 +74,8 @@ class ImgSRCoordSystem(BaseCoordSystem):
                                             torch.stack([lr_gt, lr_pred]),
                                             self.global_step)
             
-            if self.hparams.save_vis and  (self.current_epoch+1) % self.hparams.vis_every == 0:
+            # if self.hparams.save_vis and  (self.current_epoch+1) % self.hparams.vis_every == 0:
+            if self.hparams.save_vis:
                 import os
                 from torchvision.utils import save_image
                 pred_path = os.path.join(self.logger.log_dir, "pred_lr")
@@ -89,20 +85,14 @@ class ImgSRCoordSystem(BaseCoordSystem):
             self.training_step_outputs.clear()
 
     def validation_step(self, batch, batch_idx):
-        rec_hr = self(batch['uv'])['model_out']
-
-        if hparams.arch=='bacon':
-            loss = mse(rec_hr[-1], batch['rgb'], reduction='none')
-        else:
-            loss = mse(rec_hr, batch['rgb'], reduction='none')
+        pred_hr = self(batch['uv'])['model_out']
+        
+        loss = mse(pred_hr, batch['rgb'], reduction='none')
 
         log = {'val_loss': loss,
-               'hr_gt': batch['rgb']}
-
-        if hparams.arch=='bacon':
-            log['hr_pred'] = rec_hr[-1]
-        else:
-            log['hr_pred'] = rec_hr
+               'hr_gt': batch['rgb'],
+               'hr_pred': pred_hr
+            }
 
         self.validation_step_outputs.append(log)
 
@@ -119,17 +109,18 @@ class ImgSRCoordSystem(BaseCoordSystem):
                             w=self.hr_hw[1])
         
         # SSIM
-        ms_ssim = ssim(hr_gt[None, ...], hr_pred[None, ...], data_range=1, size_average=False)
+        # ms_ssim = ssim(hr_gt[None, ...], hr_pred[None, ...], data_range=1, size_average=False)
 
         self.logger.experiment.add_images('val/gt_pred(HR)',
                                           torch.stack([hr_gt, hr_pred]),
                                           self.global_step)
 
-        self.log('val(hr)/loss', mean_loss, prog_bar=True)
+        self.log('val/loss', mean_loss, prog_bar=True)
         self.log('val(hr)/psnr', mean_psnr_hr, prog_bar=True)
-        self.log('val(hr)/ssim', ms_ssim, prog_bar=True)
+        # self.log('val(hr)/ssim', ms_ssim, prog_bar=True)
 
-        if self.hparams.save_vis and  (self.current_epoch+1) % self.hparams.vis_every == 0:
+        # if self.hparams.save_vis and  (self.current_epoch+1) % self.hparams.vis_every == 0:
+        if self.hparams.save_vis:
             import os
             from torchvision.utils import save_image
             pred_path = os.path.join(self.logger.log_dir, "pred_hr")
@@ -137,8 +128,8 @@ class ImgSRCoordSystem(BaseCoordSystem):
             
             metrics_txt = []
             metrics_txt.append(f"epoch: {self.current_epoch}\n")
-            metrics_txt.append(f"val(hr)/psnr:  {mean_psnr_hr}\n")
-            metrics_txt.append(f"val(hr)/ssim:  {ms_ssim.item()}\n\n")
+            metrics_txt.append(f"val(hr)/psnr:  {mean_psnr_hr}\n\n")
+            # metrics_txt.append(f"val(hr)/ssim:  {ms_ssim.item()}\n\n")
 
             with open(os.path.join(self.logger.log_dir, "metrics.txt"), "a") as file:
                 file.writelines(metrics_txt)

@@ -3,20 +3,17 @@ from torch import nn
 import torch.nn.functional as F
 
 class SincActivation(nn.Module):
-    def __init__(self, a=1., trainable=True):
+    def __init__(self):
         super().__init__()
-        # self.register_parameter('a', nn.Parameter(a*torch.ones(1), trainable))
 
     def forward(self, x):
-        # Avoid division by zero
-        x = torch.where(x == 0, torch.Tensor(1e-7), x)
+        x = torch.where(x == 0, torch.tensor(1e-7), x)
         return torch.sin(torch.pi * x) / (torch.pi * x)
 
 class GaussianActivation(nn.Module):
-    def __init__(self, a=0.1, trainable=False):
+    def __init__(self, a=1.0, trainable=False):
         super().__init__()
         self.register_parameter('a', nn.Parameter(a*torch.ones(1), trainable))
-
     def forward(self, x):
         return torch.exp(-x**2/(2* self.a**2))
 
@@ -68,13 +65,12 @@ class ExpSinActivation(nn.Module):
 
 # SIREN
 class SineActivation(nn.Module):
-    def __init__(self, a=1., w0=30, trainable=False):
+    def __init__(self, w=30., trainable=False):
         super().__init__()
-        self.w0 = torch.tensor(w0)
-        self.register_parameter('a', nn.Parameter(a*torch.ones(1), trainable))
+        self.register_parameter('w', nn.Parameter(w*torch.ones(1), trainable))
 
     def forward(self, x):
-        return torch.sin(self.a * self.w0 * x)
+        return torch.sin(self.w * x)
     
 class MSoftplusActivation(nn.Module):
     def __init__(self):
@@ -83,7 +79,7 @@ class MSoftplusActivation(nn.Module):
         self.cst = torch.log(torch.tensor(2.))
 
     def forward(self, input):
-        return self.softplus(input)-self.cst
+        return self.softplus(input) - self.cst
     
 class SwishActivation(nn.Module):
     def __init__(self):
@@ -105,19 +101,67 @@ class WireActivation(nn.Module):
         scale = self.scale_0 * x
         
         return torch.exp(1j* omega - scale.abs().square())
+    
 
+class RealGaborActivation(nn.Module):
+    '''
+    Real Gabor Activation Function
+    
+    This activation function applies a Gabor transformation 
+    using learnable frequency and scaling parameters.
+    
+    Inputs:
+        omega: Frequency of Gabor sinusoid term
+        scale: Scaling of Gabor Gaussian term
+    '''
+    
+    def __init__(self, a=1.0, b=1.0, trainable=True):
+        super().__init__()
+        # Define trainable parameters
+        self.omega = nn.Parameter(a*torch.ones(1), requires_grad=trainable)
+        self.scale = nn.Parameter(b*torch.ones(1), requires_grad=trainable)
+
+    def forward(self, x):
+        omega_term = self.omega * x
+        scale_term = self.scale * x.abs()
+
+        return torch.cos(omega_term) * torch.exp(-(scale_term**2))
+    
+class ComplexGaborActivation(nn.Module):
+    '''
+    Complex Gabor Activation Function
+    
+    This activation function applies a complex Gabor transformation 
+    using learnable frequency and scaling parameters.
+    
+    Inputs:
+        omega: Frequency of Gabor sinusoid term
+        sigma: Scaling of Gabor Gaussian term
+    '''
+    
+    def __init__(self, a=1.0, b=1.0, trainable=True):
+        super().__init__()
+        self.omega = nn.Parameter(a*torch.ones(1), requires_grad=trainable)
+        self.sigma = nn.Parameter(b*torch.ones(1), requires_grad=trainable)
+
+    def forward(self, x):
+        omega_term = self.omega * x
+        scale_term = self.sigma * x.abs().square()
+        
+        return torch.exp(1j * omega_term - scale_term)
+    
 # INCODE
 class ScaledSineActivation(nn.Module):
-    def __init__(self, a=0.1993, b=0.0196, c=0.0588, d=0.0269, w0=30., trainable=True):
+    def __init__(self, a=0.1993, b=0.0196, c=0.0588, d=0.0269, w=30., trainable=True):
         super().__init__()
-        self.omega_0 = torch.tensor(w0)
+        self.w = torch.tensor(w)
         self.register_parameter('a', nn.Parameter(a*torch.ones(1), trainable))
         self.register_parameter('b', nn.Parameter(b*torch.ones(1), trainable))
         self.register_parameter('c', nn.Parameter(c*torch.ones(1), trainable))
         self.register_parameter('d', nn.Parameter(d*torch.ones(1), trainable))
 
     def forward(self, x):
-        return torch.exp(self.a) * torch.sin(torch.exp(self.b) * self.omega_0 * x + self.c) + self.d
+        return torch.exp(self.a) * torch.sin(torch.exp(self.b) * self.w * x + self.c) + self.d
 
 
 """

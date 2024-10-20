@@ -14,29 +14,47 @@ dataseq=(
     'img_377'
 )
 
-pes=(None RFF NeRF)
+# pes=(NeRF RFF None)
+pes=(RFF)
+
+# MLP+None 263K
+# MLP+NeRF 268K
+# MLP+RFF  394K
 
 activations=(
+    relu
+    prelu
+    scaled-sine
     sine
+    dualrbf
+    gaussian
+    laplacian
+    super-gaussian
+    quadratic
+    multi-quadratic
+    expsin
+    sinc
+    realgabor
+    gabor
+    sigmoid
+    tanh
 )
 
 for dataname in "${dataseq[@]}"
 do
-    # data_path=data/ct_reconstruction/LIDC-IDRI-slices/LIDC-IDRI-0001/nodule-0/images/slice-0.png
-    data_path=data/ct_reconstruction/img_377.png
-    # data_path=data/ct_reconstruction/$dataname.tif
+    data_path=data/ct_reconstruction/$dataname.png
     for nonlin in "${activations[@]}"
     do
-        save_dir=logs/benchmark/ct_reconstruction/$dataname
         for pe in "${pes[@]}"
         do
+            save_dir=logs/benchmark_mlp/ct_reconstruction/$dataname/"PE_${pe}"
             python ct_reconstruction.py --arch mlp \
                 --act $nonlin \
                 --pe $pe \
                 --save_dir $save_dir \
-                --exp_name "${nonlin}_${pe}" \
                 --batch_size 1 \
-                --data_path $data_path
+                --data_path $data_path \
+                --save_vis
         done
     done
 done

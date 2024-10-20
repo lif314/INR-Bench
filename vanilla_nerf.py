@@ -12,7 +12,7 @@ from xModel.nerf import Embedding, NeRF
 from xModel.nerf_render import render_rays
 
 # optimizer, scheduler, visualization
-from utils import *
+from tools.utils import *
 
 # losses
 from xMetric.nerf import loss_dict

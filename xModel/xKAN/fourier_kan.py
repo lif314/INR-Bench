@@ -13,7 +13,7 @@ from typing import *
 #Avoiding the issues of going out of grid
 
 class FourierKANLayer(nn.Module):
-    def __init__( self, inputdim, outdim, grid_size=5,addbias=True):
+    def __init__( self, inputdim, outdim, grid_size=5, addbias=True):
         super(FourierKANLayer,self).__init__()
         self.gridsize= grid_size
         self.addbias = addbias
@@ -67,24 +67,3 @@ class FourierKANLayer(nn.Module):
 
         y = torch.reshape(y, outshape)
         return y
-
-class Fourier_KAN(nn.Module):
-    def __init__(
-        self,
-        layers_hidden: List[int],
-        grid_size: int = 5,
-        spline_order: int = 0, #  placeholder
-    ) -> None:
-        super().__init__()
-        self.layers = nn.ModuleList([
-            FourierKANLayer(
-                inputdim=in_dim, 
-                outdim=out_dim,
-                grid_size=grid_size,
-            ) for in_dim, out_dim in zip(layers_hidden[:-1], layers_hidden[1:])
-        ])
-
-    def forward(self, x):
-        for layer in self.layers:
-            x = layer(x)
-        return x

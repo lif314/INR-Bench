@@ -29,14 +29,11 @@ class CTCoordSystem(BaseCoordSystem):
         # Compute the sinogram of output
         sinogram_pred = radon(model_output, self.thetas)
         
-        if hparams.arch=='bacon':
-            loss = sum(mse(x, batch['gt_sinogram']) for x in sinogram_pred)
-            psnr_ = psnr(model_output[-1], batch['gt_image'])
-        else:
-            loss = ((sinogram_pred - batch['gt_sinogram'])**2).mean()
-            psnr_ = psnr(model_output, batch['gt_image'])
+        loss = mse(sinogram_pred, batch['gt_sinogram'])
+
+        psnr_ = psnr(model_output, batch['gt_image'])
         
-        self.log('lr', self.opt.param_groups[0]['lr'])
+
         self.log('train/loss', loss)
         self.log('train/psnr', psnr_, prog_bar=True)
 
@@ -52,10 +49,9 @@ class CTCoordSystem(BaseCoordSystem):
         sinogram_pred = radon(model_output, self.thetas)
 
         loss = mse(sinogram_pred, batch['gt_sinogram'])
-        psnr_ = psnr(model_output, batch['gt_image'])
+        # psnr_ = psnr(model_output, batch['gt_image'])
 
         log = {'val_loss': loss,
-               'val_psnr': psnr_,
                'gt_sinogram': batch['gt_sinogram'],
                'gt_image': batch['gt_image']
                }
@@ -67,13 +63,14 @@ class CTCoordSystem(BaseCoordSystem):
 
     def on_validation_epoch_end(self):
         val_loss = self.validation_step_outputs["val_loss"]
-        val_psnr = self.validation_step_outputs["val_psnr"]
         gt_sinogram = self.validation_step_outputs["gt_sinogram"].squeeze(0)
         gt_image = self.validation_step_outputs["gt_image"]
         pred_sinogram = self.validation_step_outputs["pred_sinogram"]
-        model_output = self.validation_step_outputs["model_output"]
+        rec_image = self.validation_step_outputs["model_output"]
 
-        rec_image = (model_output - model_output.min()) / (model_output.max() - model_output.min())
+        # rec_image = (model_output - model_output.min()) / (model_output.max() - model_output.min())
+
+        val_psnr = psnr(rec_image, gt_image)
         
         ### Plot                                                                   
         fig, axes = plt.subplots(1, 4, figsize=(10, 10))
@@ -94,7 +91,8 @@ class CTCoordSystem(BaseCoordSystem):
         self.log('val/loss', val_loss, prog_bar=True)
         self.log('val/psnr', val_psnr, prog_bar=True)
 
-        if self.hparams.save_vis and  (self.current_epoch+1) % self.hparams.vis_every == 0:
+        # if self.hparams.save_vis and  (self.current_epoch+1) % self.hparams.vis_every == 0:
+        if self.hparams.save_vis:
             import os
             from torchvision.utils import save_image
             pred_path = os.path.join(self.logger.log_dir, "pred")

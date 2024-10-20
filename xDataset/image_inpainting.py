@@ -46,7 +46,6 @@ def build_eval_data(img_ground_truth):
 
 class InpaintingDataset(Dataset):
     def __init__(self, image_path: str,
-                 img_wh: Tuple[int, int],
                  split: str = "train",
                  sampling_ratio: float = 0.2):
         im = np.array(Image.open(image_path))
@@ -54,6 +53,8 @@ class InpaintingDataset(Dataset):
 
         H, W, C = im.shape
         pixel_count = H * W
+        
+        self.img_wh = [W, H]
 
         sampled_pixel_count = int(pixel_count * sampling_ratio)
 

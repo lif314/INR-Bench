@@ -17,15 +17,15 @@ from base_coord_system import BaseCoordSystem, run_main
 class ImgInpaintCoordSystem(BaseCoordSystem):
     def setup(self, stage=None):
         self.train_dataset = InpaintingDataset(hparams.image_path,
-                                              hparams.img_wh,
                                               sampling_ratio=hparams.sampling_ratio,
                                               split='train')
 
 
         self.val_dataset = InpaintingDataset(hparams.image_path,
-                                             hparams.img_wh,
                                              sampling_ratio=hparams.sampling_ratio,
                                              split='val')
+        
+        self.hparams.img_wh = self.train_dataset.img_wh
 
     def train_dataloader(self):
         return DataLoader(self.train_dataset,
@@ -48,7 +48,6 @@ class ImgInpaintCoordSystem(BaseCoordSystem):
         loss = mse(rgb_pred, batch['rgb'])
         psnr_ = psnr(rgb_pred, batch['rgb']) # [N. 3]
 
-        self.log('lr', self.opt.param_groups[0]['lr'])
         self.log('train/loss', loss, prog_bar=True)
         self.log('train/psnr', psnr_, prog_bar=True)
 
@@ -70,14 +69,15 @@ class ImgInpaintCoordSystem(BaseCoordSystem):
     def on_validation_epoch_end(self):
         mean_loss = torch.cat([x['val_loss'] for x in self.validation_step_outputs]).mean()
         mean_psnr = -10*torch.log10(mean_loss)
+
         rgb_gt = torch.cat([x['rgb_gt'] for x in self.validation_step_outputs])
         rgb_gt = rearrange(rgb_gt, '(h w) c -> c h w',
-                           h=hparams.img_wh[1],
-                           w=hparams.img_wh[0])
+                           h=self.hparams.img_wh[1],
+                           w=self.hparams.img_wh[0])
         rgb_pred = torch.cat([x['rgb_pred'] for x in self.validation_step_outputs])
         rgb_pred = rearrange(rgb_pred, '(h w) c -> c h w',
-                             h=hparams.img_wh[1],
-                             w=hparams.img_wh[0])
+                             h=self.hparams.img_wh[1],
+                             w=self.hparams.img_wh[0])
 
         self.logger.experiment.add_images('val/gt_pred',
                                           torch.stack([rgb_gt, rgb_pred]),
@@ -86,7 +86,8 @@ class ImgInpaintCoordSystem(BaseCoordSystem):
         self.log('val/loss', mean_loss, prog_bar=True)
         self.log('val/psnr', mean_psnr, prog_bar=True)
 
-        if self.hparams.save_vis and  (self.current_epoch+1) % self.hparams.vis_every == 0:
+        # if self.hparams.save_vis and  (self.current_epoch+1) % self.hparams.vis_every == 0:
+        if self.hparams.save_vis:
             import os
             from torchvision.utils import save_image
 
@@ -102,7 +103,6 @@ class ImgInpaintCoordSystem(BaseCoordSystem):
 
             save_image(rgb_pred, os.path.join(pred_path, f"pred_{self.current_epoch}.png"))
 
-        
         self.validation_step_outputs.clear()  # free memory
 
 

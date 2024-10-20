@@ -1,7 +1,7 @@
 def get_opts_common(parser):
     # Model
     parser.add_argument('--arch', type=str, default='mlp',
-                        choices=['mlp', 'kan'],
+                        choices=['mlp', 'kan', 'kan_mlp'],
                         help='Model Arch')
     parser.add_argument('--act', type=str, default='relu',
                         choices=[
@@ -12,7 +12,8 @@ def get_opts_common(parser):
                             'silu',          'softplus',        'swish',
                             'msoftplus',     'sinc',            'gaussian',
                             'quadratic',     'multi-quadratic', 'laplacian',
-                            'super-gaussian','expsin',          'gabor-wavelet',
+                            'super-gaussian','expsin',          'complexgabor',
+                            'realgabor',
                             'softexp',       'blu',             'aplu',
                             'pelu',          'rrelu',           'hardtanh',
                             'relu6',         'hardsigmoid',     'hardswish',
@@ -32,6 +33,12 @@ def get_opts_common(parser):
                             'sine',          
                         ],
                         help='network structure')
+    parser.add_argument('--kan_act', type=str, default='None',
+                        choices=['fourier', 'rbf', 'bspline'],
+                        help='positional encoding')
+    parser.add_argument('--mlp_act', type=str, default='None',
+                        choices=['relu', 'sine', 'gaussian'],
+                        help='positional encoding')
     parser.add_argument('--pe', type=str, default='None',
                         choices=['NeRF', 'RFF', 'None'],
                         help='positional encoding')
@@ -77,30 +84,44 @@ def get_opts_common(parser):
     
     ###### Positional Encoding
     # FFN
-    parser.add_argument('--ffn_scale', type=float, default=100.)
-    parser.add_argument('--mapping_input', type=int, default=32)
-    
+    parser.add_argument('--ffn_scale', type=float, default=10.)
+    parser.add_argument('--mapping_input', type=int, default=256)
     # NeRF
     parser.add_argument('--num_frequencies', type=int, default=4)
     # parser.add_argument('--disable_use_nyquist', action='store_false', help='')
 
-    # SIREN
-    parser.add_argument('--sine_w0', type=float, default=30.,
-                        help='omega in Sine-type activations (SIREN and INCODE)')
     
-    parser.add_argument('--a', type=float, default=0.1)
-    parser.add_argument('--b', type=float, default=1.)
     parser.add_argument('--act_trainable', default=False, action='store_true',
                         help='whether to train activation hyperparameter')
+    
 
+    parser.add_argument('--sine_w0', type=float, default=30.,
+                        help='omega in Sine-type activations (SIREN and INCODE)')
+    parser.add_argument('--sine_w', type=float, default=30.,
+                        help='omega in Sine-type activations (SIREN and INCODE)')
+    
+    """
+    - When \(a = 1\), it corresponds to the standard Gaussian distribution.
+    - If \( b > 1 \), it makes the values of the Gaussian distribution smoother,
+      while if \( 0 < b < 1 \), it further enhances the sharpness of the Gaussian.
+    """
+    parser.add_argument('--gaussian_a', type=float, default=0.1)
+    parser.add_argument('--gaussian_b', type=float, default=1.0)
+    
+    """
+    - When \(a > 1\): The function decays more quickly, resulting in a narrower curve.
+    - When \(0 < a < 1\): The function decays more slowly, resulting in a wider curve.
+    - When \(a = 1\): The function behaves normally without scaling.
+    """
+    parser.add_argument('--quadratic_a', type=float, default=3.)
+
+    parser.add_argument('--gabor_a', type=float, default=1.)
+    parser.add_argument('--gabor_b', type=float, default=1.)
+    
     parser.add_argument('--sc', type=float, default=0.1, # default 10.
                         help='fourier feature scale factor (std of the gaussian)')
     
-    # options for SIREN
-    parser.add_argument('--first_omega_0', type=float, default=30.,
-                        help='omega in siren')
-    parser.add_argument('--omega_0', type=float, default=30.,
-                        help='omega in siren')
+
     parser.add_argument('--outermost_linear', type=bool, default=True,
                         help='outermost_linear in siren')
 

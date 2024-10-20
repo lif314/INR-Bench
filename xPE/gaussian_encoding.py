@@ -10,8 +10,13 @@ class GaussianEncoding(nn.Module):
         mapping_input = pos_encode_configs['mapping_input']
         
         self.B_gauss = torch.randn((mapping_input, in_features), device="cuda") * self.scale
+
         self.out_dim = mapping_input * in_features
+        if in_features == 1:
+            self.out_dim = self.out_dim * 2
+        
 
     def forward(self, coords):
         x_proj = (2. * np.pi * coords) @ self.B_gauss.t()
+
         return torch.cat([torch.sin(x_proj), torch.cos(x_proj)], dim=-1)

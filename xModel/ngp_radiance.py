@@ -16,7 +16,7 @@ from xPE.encodings import SHEncoding
 
 
 class NGP(nn.Module):
-    def __init__(self, scale, rgb_act='Sigmoid', arch="mlp", act="relu"):
+    def __init__(self, scale, rgb_act='Sigmoid', arch="mlp", act="relu", hparams=None):
         super(NGP, self).__init__()
 
         self.rgb_act = rgb_act
@@ -39,6 +39,12 @@ class NGP(nn.Module):
         b = np.exp(np.log(2048*scale/N_min)/(L-1))
         print(f'GridEncoding: Nmin={N_min} b={b:.5f} F={F} T=2^{log2_T} L={L}')
 
+        # Encode
+        # if hparams.pe in ['NeRF', 'Hash', 'RFF']:
+        #     self.encoder = Encode(hparams.pe)
+
+
+        # Model
         self.dir_encoder = SHEncoding(
                 levels=4
             )

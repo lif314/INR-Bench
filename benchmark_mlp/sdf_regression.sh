@@ -1,15 +1,33 @@
 #!/bin/bash
 export CUDA_VISIBLE_DEVICES=1
 
-dataseq=('lucy' 'armadillo' 'statuette' 'dragon')
-# dataseq=('dragon')
-
+# dataseq=('lucy' 'armadillo' 'statuette' 'dragon')
+dataseq=('lucy')
 
 # pes=(NeRF RFF None)
 pes=(None)
 
+# MLP+None 264K
+# MLP+NeRF 275K
+# MLP+RFF 
+
 activations=(
+    relu
+    prelu
     scaled-sine
+    sine
+    dualrbf
+    gaussian
+    laplacian
+    super-gaussian
+    quadratic
+    multi-quadratic
+    expsin
+    sinc
+    realgabor
+    gabor
+    sigmoid
+    tanh
 )
 
 for dataname in "${dataseq[@]}"
@@ -17,16 +35,17 @@ do
     data_path=data/sdf_regression/preprocessed/$dataname.npy
     for nonlin in "${activations[@]}"
     do
-        save_dir=logs/benchmark/sdf_regression/$dataname
         for pe in "${pes[@]}"
         do
+            save_dir=logs/benchmark_mlp/sdf_regression/$dataname/"PE_${pe}"
             python sdf_regression.py --arch mlp \
                 --act $nonlin \
                 --pe $pe \
                 --save_dir $save_dir \
-                --exp_name "${nonlin}_${pe}" \
-                --data_path $data_path
+                --data_path $data_path \
+                --save_vis
         done
     done
 done
+
 

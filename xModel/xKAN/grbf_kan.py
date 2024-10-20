@@ -25,53 +25,23 @@ class GRBFKANLayer(nn.Module):
         output_dim: int,
         grid_min: float = -2.,
         grid_max: float = 2.,
-        gridsize: int = 8,
+        grid_size: int = 8,
         base_activation = nn.SiLU,
-        spline_weight_init_scale: float = 0.1,
+        rbf_weight_init_scale: float = 0.1,
     ) -> None:
         super().__init__()
-        self.layernorm = nn.LayerNorm(input_dim)
-        self.rbf = RadialBasisFunction(grid_min, grid_max, gridsize)
+        self.rbf = RadialBasisFunction(grid_min, grid_max, grid_size)
         self.base_activation = base_activation()
         self.base_linear = nn.Linear(input_dim, output_dim)
-        self.spline_weight = torch.nn.Parameter(
-            torch.Tensor(output_dim, input_dim, gridsize)
+        self.rbf_weight = torch.nn.Parameter(
+            torch.Tensor(output_dim, input_dim, grid_size)
         )
-        nn.init.trunc_normal_(self.spline_weight, mean=0.0, std=spline_weight_init_scale)
+        nn.init.trunc_normal_(self.rbf_weight, mean=0.0, std=rbf_weight_init_scale)
 
     def forward(self, x):
         base = self.base_linear(self.base_activation(x))
-        spline_basis = self.rbf(self.layernorm(x))
-        spline = torch.einsum(
-            "...in,oin->...o", spline_basis, self.spline_weight
+        rbf_basis = self.rbf(x)
+        rbf = torch.einsum(
+            "...in,oin->...o", rbf_basis, self.rbf_weight
         )
-        return base + spline
-
-
-class GRBF_KAN(nn.Module):
-    def __init__(
-        self,
-        layers_hidden: List[int],
-        grid_min: float = -2.,
-        grid_max: float = 2.,
-        grid_size: int = 8,
-        base_activation = nn.SiLU,
-        spline_weight_init_scale: float = 0.1,
-        spline_order=0.
-    ) -> None:
-        super().__init__()
-        self.layers = nn.ModuleList([
-            GRBFKANLayer(
-                in_dim, out_dim,
-                grid_min=grid_min,
-                grid_max=grid_max,
-                gridsize=grid_size,
-                base_activation=base_activation,
-                spline_weight_init_scale=spline_weight_init_scale,
-            ) for in_dim, out_dim in zip(layers_hidden[:-1], layers_hidden[1:])
-        ])
-
-    def forward(self, x):
-        for layer in self.layers:
-            x = layer(x)
-        return x
+        return base + rbf

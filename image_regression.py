@@ -65,7 +65,7 @@ class ImgRegCoordSystem(BaseCoordSystem):
         self.log('val/loss', mean_loss, prog_bar=True)
         self.log('val/psnr', mean_psnr, prog_bar=True)
 
-        if self.hparams.save_vis and  (self.current_epoch+1) % self.hparams.vis_every == 0:
+        if self.hparams.save_vis:
             import os
             from torchvision.utils import save_image
             pred_path = os.path.join(self.logger.log_dir, "pred")

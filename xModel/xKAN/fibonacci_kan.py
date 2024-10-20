@@ -36,39 +36,3 @@ class FibonacciKANLayer(nn.Module):
         y = torch.einsum('bid,iod->bo', fib, self.fib_coeffs)  # shape = (batch_size, output_dim)
         y = y.view(-1, self.output_dim)
         return y
-        
-# Add orthogonalization ?
-
-# To avoid gradient vanishing caused by tanh
-class FibonacciKANLayerWithNorm(nn.Module):
-    def __init__(self, input_dim, output_dim, degree):
-        super(FibonacciKANLayerWithNorm, self).__init__()
-        self.layer = FibonacciKANLayer(input_dim=input_dim, output_dim=output_dim, degree=degree)
-        self.layer_norm = nn.LayerNorm(output_dim) # To avoid gradient vanishing caused by tanh
-
-    def forward(self, x):
-        x = self.layer(x)
-        x = self.layer_norm(x)
-        return x
-    
-class Fibonacci_KAN(nn.Module):
-    def __init__(
-        self,
-        layers_hidden: List[int],
-        degree: int = 4,
-        grid_size: int = 8, # placeholder
-        spline_order=0. # placehold
-    ) -> None:
-        super().__init__()
-        self.layers = nn.ModuleList([
-            FibonacciKANLayerWithNorm(
-                input_dim=in_dim,
-                output_dim=out_dim,
-                degree=degree,
-            ) for in_dim, out_dim in zip(layers_hidden[:-1], layers_hidden[1:])
-        ])
-
-    def forward(self, x):
-        for layer in self.layers:
-            x = layer(x)
-        return x

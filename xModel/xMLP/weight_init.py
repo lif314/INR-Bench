@@ -3,10 +3,10 @@ from torch import nn
 import numpy as np
 import math
 
-def init_weights_normal(m):
+def init_weights_normal(m, nonlinearity='relu'):
     if type(m) == nn.Linear:
         if hasattr(m, 'weight'):
-            nn.init.kaiming_normal_(m.weight, a=0.0, nonlinearity='relu', mode='fan_in')
+            nn.init.kaiming_normal_(m.weight, a=0.0, nonlinearity=nonlinearity, mode='fan_in')
 
 
 def init_weights_selu(m):
@@ -31,11 +31,11 @@ def init_weights_uniform(m):
         if hasattr(m, 'weight'):
             torch.nn.init.kaiming_uniform_(m.weight, nonlinearity='relu')
 
-def init_weights_sine(m, w0=30):
+def init_weights_sine(m, w=30):
     with torch.no_grad():
         if hasattr(m, 'weight'):
             num_input = m.weight.size(-1)
-            m.weight.uniform_(-np.sqrt(6 / num_input) / w0, np.sqrt(6 / num_input) / w0)
+            m.weight.uniform_(-np.sqrt(6 / num_input) / w, np.sqrt(6 / num_input) / w)
 
 
 def init_weights_sine_first(m):

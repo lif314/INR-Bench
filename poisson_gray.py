@@ -139,7 +139,8 @@ class BasePoissonCoordSystem(BaseCoordSystem):
         
         # ipdb.set_trace()
 
-        img_psnr = -10*torch.log10(((pred_img-gt_img)**2).mean()).item()
+        mean_loss = ((pred_img-gt_img)**2).mean()
+        img_psnr = -10*torch.log10(mean_loss).item()
         gradient_psnr = -10*torch.log10(((pred_gradient-gt_gradient)**2).mean()).item()
         laplace_psnr = -10*torch.log10(((pred_laplace-gt_laplace)**2).mean()).item()
 
@@ -152,11 +153,14 @@ class BasePoissonCoordSystem(BaseCoordSystem):
         self.logger.experiment.add_images('val/laplace_vs',
                                           torch.stack([pred_laplace, gt_laplace]),
                                           self.global_step)
+        
+        self.log('val/loss', mean_loss, prog_bar=True)
         self.log('val/img_psnr', img_psnr, prog_bar=True)
         self.log('val/gradient_psnr', gradient_psnr, prog_bar=True)
         self.log('val/laplace_psnr', laplace_psnr, prog_bar=True)
 
-        if self.hparams.save_vis and  (self.current_epoch+1) % self.hparams.vis_every == 0:
+        # if self.hparams.save_vis and  (self.current_epoch+1) % self.hparams.vis_every == 0:
+        if self.hparams.save_vis:
             import os
             from torchvision.utils import save_image
             pred_img_path = os.path.join(self.logger.log_dir, "pred_img")
@@ -196,6 +200,7 @@ class PoissonGrayCoordSystem(BasePoissonCoordSystem):
         pred_img = res['model_out']
         loss = mse(pred_img, batch['img'])
         psnr_ = psnr(self.rescale_img((pred_img+1)/2, mode='clamp'), self.rescale_img((batch['img']+1) / 2, mode='clamp'))
+        
         self.log('lr', self.opt.param_groups[0]['lr'])
         self.log('train/loss', loss, prog_bar=True)
         self.log('train/psnr', psnr_, prog_bar=True)

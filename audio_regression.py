@@ -29,7 +29,6 @@ class AudioCoordMLPSystem(BaseCoordSystem):
 
         snr_ = calc_snr(a_pred, batch['a'])
 
-        self.log('lr', self.opt.param_groups[0]['lr'])
         self.log('train/loss', loss, prog_bar=True)
         self.log('train/snr', snr_, prog_bar=True)
 
@@ -43,7 +42,7 @@ class AudioCoordMLPSystem(BaseCoordSystem):
         log = {'val_loss': loss,
                't': batch['t'],
                'a_gt': batch['a'],
-                'a_pred': a_pred,
+               'a_pred': a_pred,
             }
 
         self.validation_step_outputs.append(log)
@@ -87,7 +86,7 @@ class AudioCoordMLPSystem(BaseCoordSystem):
         self.log('val/snr', mean_snr, prog_bar=True)
         self.log('val/lsd', mean_lsd, prog_bar=True)
 
-        if self.hparams.save_vis and  (self.current_epoch+1) % self.hparams.vis_every == 0:
+        if self.hparams.save_vis:
             import librosa
             import soundfile as sf
             import os
