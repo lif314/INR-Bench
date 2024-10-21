@@ -14,10 +14,10 @@ pes=(None)
 # MLP+None 16.8M
 
 activations=(
-    sine
+    relu
     prelu
     scaled-sine
-    # sine
+    sine
     dualrbf
     gaussian
     laplacian
