@@ -18,6 +18,10 @@ def get_sr_opts():
     parser.set_defaults(quadratic_a=1.)
     parser.set_defaults(gabor_a=1.)
     parser.set_defaults(gabor_b=1.)
+
+    # RFF Encoding
+    parser.set_defaults(ffn_scale=10)
+    parser.set_defaults(mapping_input=32)
    
     parser.set_defaults(save_dir='logs/image_super_resolution')
     parser.add_argument('--eval_train_every_epoch', type=int, default=20, # 100

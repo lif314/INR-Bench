@@ -6,11 +6,11 @@ dataseq=(
 )
 
 # pes=(NeRF RFF None)
-pes=(NeRF)
+pes=(RFF)
 
 # MLP+None 264K
 # MLP+NeRF 275K
-# MLP+RFF 
+# MLP+RFF 395K 10, 256
 
 activations=(
     relu

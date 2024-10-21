@@ -5,28 +5,29 @@ export CUDA_VISIBLE_DEVICES=0
 dataseq=('00')
 
 # pes=(NeRF RFF None)
-pes=(NeRF)
+pes=(RFF)
 
 # MLP+None 264K
 # MLP+NeRF 275K
-# MLP+RFF 
+# MLP+RFF  280K 10, 32
+# MLP+RFF  395K 10, 256
 
 activations=(
-    relu
-    prelu
-    scaled-sine
-    sine
-    dualrbf
-    gaussian
-    laplacian
-    super-gaussian
-    quadratic
-    multi-quadratic
-    expsin
-    sinc
-    realgabor
-    gabor
-    sigmoid
+    # relu
+    # prelu
+    # scaled-sine
+    # sine
+    # dualrbf
+    # gaussian
+    # laplacian
+    # super-gaussian
+    # quadratic
+    # multi-quadratic
+    # expsin
+    # sinc
+    # realgabor
+    # gabor
+    # sigmoid
     tanh
 )
 

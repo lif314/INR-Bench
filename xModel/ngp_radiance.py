@@ -5,6 +5,7 @@ from xModel.ngp_model import (
     NGPWithHashEncoding, NGP_MLP,
     NGPKANWithHashEncoding, NGP_KAN)
 from xModel.xMLP.mlps import CoordinateMLP
+from xModel.xKAN.kans import CoordinateKAN
 
 import vren
 from einops import rearrange
@@ -12,110 +13,127 @@ from xModel.ngp_functions import TruncExp
 import numpy as np
 
 from xModel.ngp_render import NEAR_DISTANCE
-from xPE.encodings import SHEncoding
+from xPE.encodings import SHEncoding, HashEncoding
 
 
 class NGP(nn.Module):
-    def __init__(self, scale, rgb_act='Sigmoid', arch="mlp", act="relu", hparams=None):
+    def __init__(self, hparams=None):
         super(NGP, self).__init__()
 
-        self.rgb_act = rgb_act
+        self.rgb_act = 'None' if hparams.use_exposure else 'Sigmoid'
 
         # scene bounding box
-        self.scale = scale
+        self.scale = hparams.scale
         self.register_buffer('center', torch.zeros(1, 3))
-        self.register_buffer('xyz_min', -torch.ones(1, 3)*scale)
-        self.register_buffer('xyz_max', torch.ones(1, 3)*scale)
+        self.register_buffer('xyz_min', -torch.ones(1, 3)* self.scale)
+        self.register_buffer('xyz_max', torch.ones(1, 3)* self.scale)
         self.register_buffer('half_size', (self.xyz_max-self.xyz_min)/2)
 
         # each density grid covers [-2^(k-1), 2^(k-1)]^3 for k in [0, C-1]
-        self.cascades = max(1+int(np.ceil(np.log2(2*scale))), 1)
+        self.cascades = max(1+int(np.ceil(np.log2(2* self.scale))), 1)
         self.grid_size = 128
         self.register_buffer('density_bitfield',
             torch.zeros(self.cascades*self.grid_size**3//8, dtype=torch.uint8))
 
         # constants
-        L = 16; F = 2; log2_T = 19; N_min = 16
-        b = np.exp(np.log(2048*scale/N_min)/(L-1))
+        L = 16; F = 2; log2_T = 19; N_min = 16; N_max = 1024
+        b = np.exp(np.log(2048* self.scale/N_min)/(L-1))
         print(f'GridEncoding: Nmin={N_min} b={b:.5f} F={F} T=2^{log2_T} L={L}')
 
-        # Encode
-        # if hparams.pe in ['NeRF', 'Hash', 'RFF']:
-        #     self.encoder = Encode(hparams.pe)
-
-
-        # Model
-        self.dir_encoder = SHEncoding(
-                levels=4
-            )
-        
-        if arch == "mlp":
-            # MLPWithHashEncoding
-            self.xyz_encoder = NGPWithHashEncoding(
-                in_dim=3,
-                out_dim=16,
+        # Hash Encoding
+        self.pe_encoder = HashEncoding(
                 num_levels=L,
                 min_res=N_min,
-                features_per_level=F,
+                max_res=N_max,
                 log2_hashmap_size=log2_T,
+                features_per_level=F,
                 hash_init_scale=b,
-                num_layers=1,
-                layer_width=64,
-                activation=nn.ReLU(),
-                out_activation=None,
-                interpolation="Linear",
-                act=act
             )
-
-            self.rgb_net = NGP_MLP(
-                in_dim=32,
-                out_dim=3,
+        self.dir_encoder = SHEncoding(levels=hparams.sh_levels) # default 4
+        
+        # xyz net
+        if hparams.arch == 'mlp':
+            kwargs = {
+                      'sine_w0': hparams.sine_w0,
+                      'sine_w': hparams.sine_w,
+                      'gaussian_a': hparams.gaussian_a,
+                      'gaussian_b': hparams.gaussian_b,
+                      'quadratic_a': hparams.quadratic_a,
+                      'gabor_a': hparams.gabor_a,
+                      'gabor_b': hparams.gabor_b,
+                    }
+            self.xyz_net = CoordinateMLP(
+                in_dim=self.pe_encoder.get_out_dim(),
+                out_dim=64,  # = hidden_features
                 num_layers=2,
                 layer_width=64,
-                activation=nn.ReLU(),
-                out_activation=nn.Sigmoid(),
-                act=act
+                act=hparams.act,
+                act_trainable=False,
+                outermost_linear=True,
+                norm_type = "none",
+                out_activation=None,
+                **kwargs
+            )
+
+            self.rgb_net = CoordinateMLP(
+                in_dim=self.xyz_net.out_dim + self.dir_encoder.get_out_dim(),
+                out_dim=3,
+                num_layers=2,
+                layer_width=32,
+                act=hparams.act,
+                act_trainable=False,
+                # outermost_linear=False,
+                outermost_linear=True,
+                norm_type = "none",
+                # out_activation=nn.Sigmoid(),
+                **kwargs
             )
 
             if self.rgb_act == 'None': # rgb_net output is log-radiance
                 for i in range(3): # independent tonemappers for r,g,b
-                    tonemapper_net = MLP(
+                    tonemapper_net = CoordinateMLP(
                         in_dim=1,
                         out_dim=1,
                         num_layers=1,
                         layer_width=64,
-                        activation=nn.ReLU(),
+                        act=hparams.act,
+                        act_trainable=False,
+                        outermost_linear=False,
+                        norm_type = "none",
                         out_activation=nn.Sigmoid(),
+                        **kwargs
                     )
 
                     setattr(self, f'tonemapper_net_{i}', tonemapper_net)
         
-        elif arch == "kan":
-            self.xyz_encoder = NGPKANWithHashEncoding(
-                in_dim=3,
-                out_dim=16,
-                num_levels=L,
-                min_res=N_min,
-                features_per_level=F,
-                log2_hashmap_size=log2_T,
-                hash_init_scale=b,
-                num_layers=1,
-                layer_width=32, # 64
-                activation=nn.ReLU(),
-                out_activation=None,
-                interpolation="Linear",
-                act=act
+        elif hparams.arch == 'kan':
+            self.xyz_net = CoordinateKAN(
+                in_features=self.pe_encoder.get_out_dim(),
+                # hidden_features=64,
+                # hidden_layers=3,
+                # out_features=1,
+                # input_grid_size=256,
+                # hidden_grid_size=5,
+                # output_grid_size=3,
+                # outermost_linear=False,
+                # basis="fourier",
+                # norm_type="none"
+            )
+            self.rgb_net = CoordinateKAN(
+                # in_features=1,
+                # hidden_features=64,
+                # hidden_layers=3,
+                # out_features=1,
+                # input_grid_size=256,
+                # hidden_grid_size=5,
+                # output_grid_size=3,
+                # outermost_linear=False,
+                # basis="fourier",
+                # norm_type="none"
             )
 
-            self.rgb_net = NGP_KAN(
-                in_dim=32,
-                out_dim=3,
-                num_layers=2,
-                layer_width=32, # 64
-                activation=nn.ReLU(),
-                out_activation=nn.Sigmoid(),
-                act=act
-            )
+        self.xyz_encoder = nn.Sequential(self.pe_encoder, self.xyz_net)
+
 
     def density(self, x, return_feat=False):
         """

@@ -103,8 +103,11 @@ class NeRFSystem(LightningModule):
             for p in self.val_lpips.net.parameters():
                 p.requires_grad = False
 
-        rgb_act = 'None' if self.hparams.use_exposure else 'Sigmoid'
-        self.model = NGP(scale=self.hparams.scale, rgb_act=rgb_act, arch=hparams.arch, act=hparams.act)
+        self.model = NGP(hparams=hparams)
+        print("Model: ")
+        print("xyz_net: ", self.model.xyz_net)
+        print("rgb_net: ", self.model.rgb_net)
+
         G = self.model.grid_size
         self.model.register_buffer('density_grid',
             torch.zeros(self.model.cascades, G**3))
@@ -266,21 +269,28 @@ class NeRFSystem(LightningModule):
 
         self.validation_step_outputs.append(logs)
 
-        # return logs
-
     def on_validation_epoch_end(self):
         psnrs = torch.stack([x['psnr'] for x in self.validation_step_outputs])
         mean_psnr = (psnrs).mean()
-        self.log('test/psnr', mean_psnr, True)
+        self.log('val/psnr', mean_psnr, True)
 
         ssims = torch.stack([x['ssim'] for x in self.validation_step_outputs])
         mean_ssim = (ssims).mean()
-        self.log('test/ssim', mean_ssim)
+        self.log('val/ssim', mean_ssim)
 
+        metrics_txt = []
+        metrics_txt.append(f"epoch: {self.current_epoch}\n")
+        metrics_txt.append(f"val/psnr:  {mean_psnr}\n")
         if self.hparams.eval_lpips:
             lpipss = torch.stack([x['lpips'] for x in self.validation_step_outputs])
             mean_lpips = (lpipss).mean()
-            self.log('test/lpips_vgg', mean_lpips)
+            self.log('val/lpips_vgg', mean_lpips)
+            metrics_txt.append(f"val/lpips_vgg:  {mean_lpips}\n")
+            
+        metrics_txt.append(f"val/ssim:  {mean_ssim}\n\n")
+
+        with open(os.path.join(self.logger.log_dir, "metrics.txt"), "a") as file:
+            file.writelines(metrics_txt)
 
         self.validation_step_outputs.clear()  # free memory
 
@@ -308,10 +318,10 @@ if __name__ == '__main__':
     
     callbacks = [ckpt_cb]
 
-    scene_name = os.path.basename(hparams.data_path)
-    save_dir = os.path.join(hparams.save_dir, hparams.arch, hparams.dataset_name, scene_name, hparams.act)
-    logger = TensorBoardLogger(save_dir=save_dir,
-                               name=hparams.exp_name,
+    # scene_name = os.path.basename(hparams.data_path)
+    # save_dir = os.path.join(hparams.save_dir, hparams.arch, hparams.dataset_name, scene_name, hparams.act)
+    logger = TensorBoardLogger(save_dir=hparams.save_dir,
+                               name=hparams.act,
                                default_hp_metric=False)
 
     trainer = Trainer(max_epochs=hparams.num_epochs,
@@ -322,7 +332,7 @@ if __name__ == '__main__':
                       accelerator='auto',
                       devices=1,
                       num_sanity_val_steps=-1 if hparams.val_only else 0,
-                      precision=16
+                      precision=16,
                 )
 
    

@@ -4,6 +4,13 @@ from xConfig.common import get_opts_common
 def get_ngp_nerf_opts():
     parser = argparse.ArgumentParser()
     get_opts_common(parser)
+    parser.set_defaults(in_features=3) # xyz
+    parser.set_defaults(out_features=3) # rgb
+
+    # Model Arch
+    parser.add_argument('--ngp_pe', type=str, default='Hash',
+                        choices=['Hash', 'NeRF', 'RFF', 'None'],
+                        help='positional encoding')
 
     # dataset parameters
     parser.add_argument('--data_path', type=str, default='', required=True,
@@ -17,6 +24,11 @@ def get_ngp_nerf_opts():
                         help='use which split to train')
     parser.add_argument('--downsample', type=float, default=1.0,
                         help='downsample factor (<=1.0) for the images')
+    
+    parser.add_argument('--sh_levels', type=int, default=4,
+                        help='number of SH level for Dir Encoding')
+    
+
 
     # model parameters
     parser.add_argument('--scale', type=float, default=0.5,
@@ -31,20 +43,19 @@ def get_ngp_nerf_opts():
                         a good value is 1e-3 for real scene and 1e-2 for synthetic scene
                         ''')
     # training options
-    parser.add_argument('--batch_size', type=int, default=8192,
-                        help='number of rays in a batch')
+    parser.set_defaults(batch_size=8192)
+
     parser.add_argument('--ray_sampling_strategy', type=str, default='all_images',
                         choices=['all_images', 'same_image'],
                         help='''
                         all_images: uniformly from all pixels of ALL images
                         same_image: uniformly from all pixels of a SAME image
                         ''')
-    parser.add_argument('--num_epochs', type=int, default=10,
-                        help='number of training epochs')
+    parser.set_defaults(num_epochs=10)
+
     parser.add_argument('--num_gpus', type=int, default=1,
                         help='number of gpus')
-    parser.add_argument('--lr', type=float, default=1e-2,
-                        help='learning rate')
+    parser.set_defaults(lr=1e-2)
     
     # experimental training options
     parser.add_argument('--optimize_ext', action='store_true', default=False,
@@ -63,14 +74,13 @@ def get_ngp_nerf_opts():
                         help='whether to save test image and video')
 
     # misc
-    parser.add_argument('--save_dir', type=str, default='logs/ngp_nerf',
-                        help='experiment log dir')
+    parser.set_defaults(save_dir='logs/ngp_nerf')
     
     parser.add_argument('--val_dir', type=str, default='logs/ngp_nerf/scene/results',
                         help='experiment log dir')
     
-    parser.add_argument('--exp_name', type=str, default='exp',
-                        help='experiment name')
+    parser.set_defaults(exp_name='exp')
+
     parser.add_argument('--ckpt_path', type=str, default=None,
                         help='pretrained checkpoint to load (including optimizers, etc)')
     parser.add_argument('--weight_path', type=str, default=None,

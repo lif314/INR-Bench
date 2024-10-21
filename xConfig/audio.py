@@ -29,7 +29,7 @@ def get_audio_opts():
     parser.set_defaults(gabor_b=1.)
 
     # RFF encoding
-    parser.set_defaults(ffn_scale=100)
+    parser.set_defaults(ffn_scale=1000)
     parser.set_defaults(mapping_input=32)
 
     parser.add_argument('--data_path', type=str, default='data/audio_regression/siren_bach.wav',

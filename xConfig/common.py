@@ -48,9 +48,9 @@ def get_opts_common(parser):
                         help='Norm Tech')
     
     # Model Shape
-    parser.add_argument('--mlp_hidden_layers', type=int, default=4,
+    parser.add_argument('--mlp_num_layers', type=int, default=6,
                         help='number of KAN hidden layers')
-    parser.add_argument('--mlp_hidden_features', type=int, default=256,
+    parser.add_argument('--mlp_layer_width', type=int, default=256,
                         help='number of KAN hidden layer dim')
     parser.add_argument('--kan_hidden_layers', type=int, default=4,
                         help='number of KAN hidden layers')

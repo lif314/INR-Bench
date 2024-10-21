@@ -18,6 +18,10 @@ def get_ct_opts():
     parser.set_defaults(gabor_a=1.)
     parser.set_defaults(gabor_b=1.)
 
+    # RFF Encoding
+    parser.set_defaults(ffn_scale=10)
+    parser.set_defaults(mapping_input=32)
+
     parser.set_defaults(num_epochs=2000)
     
     # parser.set_defaults(img_wh=[512, 512])

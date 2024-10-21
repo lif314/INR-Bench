@@ -16,12 +16,12 @@ from base_coord_system import BaseCoordSystem, run_main
 
 class ImgInpaintCoordSystem(BaseCoordSystem):
     def setup(self, stage=None):
-        self.train_dataset = InpaintingDataset(hparams.image_path,
+        self.train_dataset = InpaintingDataset(hparams.data_path,
                                               sampling_ratio=hparams.sampling_ratio,
                                               split='train')
 
 
-        self.val_dataset = InpaintingDataset(hparams.image_path,
+        self.val_dataset = InpaintingDataset(hparams.data_path,
                                              sampling_ratio=hparams.sampling_ratio,
                                              split='val')
         

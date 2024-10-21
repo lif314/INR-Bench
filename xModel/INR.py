@@ -45,14 +45,17 @@ class INR(nn.Module):
                       'gabor_a': hparams.gabor_a,
                       'gabor_b': hparams.gabor_b,
                     }
-            self.net = CoordinateMLP(in_features=in_features,
-                        out_features=hparams.out_features,
-                        hidden_layers=hparams.mlp_hidden_layers,
-                        hidden_features=hparams.mlp_hidden_features,
+            self.net = CoordinateMLP(
+                        in_dim=in_features,
+                        out_dim=hparams.out_features,
+                        num_layers=hparams.mlp_num_layers,
+                        layer_width=hparams.mlp_layer_width,
                         act=hparams.act,
                         act_trainable=hparams.act_trainable,
                         outermost_linear=True,
                         norm_type=hparams.norm,
+                        skip_connections=None,
+                        out_activation=None,
                         **kwargs
                     )
         elif hparams.arch == 'kan':
@@ -90,16 +93,18 @@ class INR(nn.Module):
                         outermost_linear=False,
                     )
             mlp_net = CoordinateMLP(
-                        in_features=hparams.kan_hidden_features,
-                        out_features=hparams.out_features,
-                        hidden_layers=hparams.mlp_hidden_layers,
-                        hidden_features=hparams.mlp_hidden_features,
-                        act=hparams.mlp_act,
+                        in_dim=hparams.kan_hidden_features,
+                        out_dim=hparams.out_features,
+                        num_layers=hparams.mlp_num_layers,
+                        layer_width=hparams.mlp_layer_width,
+                        act=hparams.act,
                         act_trainable=hparams.act_trainable,
                         outermost_linear=True,
                         norm_type=hparams.norm,
+                        skip_connections=None,
+                        out_activation=None,
                         **kwargs
-            )
+                    )
             self.net = nn.Sequential(kan_net, mlp_net)
 
     def forward(self, x):

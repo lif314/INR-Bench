@@ -5,7 +5,7 @@ export CUDA_VISIBLE_DEVICES=1
 dataseq=('lucy')
 
 # pes=(NeRF RFF None)
-pes=(None)
+pes=(NeRF)
 
 # MLP+None 264K
 # MLP+NeRF 275K
