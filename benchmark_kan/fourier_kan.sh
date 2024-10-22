@@ -1,9 +1,20 @@
 #!/bin/bash
-export CUDA_VISIBLE_DEVICES=1
+export CUDA_VISIBLE_DEVICES=0
 
-# tasks=('sdf_regression' 'image_regression' 'ct_reconstruction')
+tasks=(
+    'image_regression'
+    'audio_regression'
+    'image_inpainting'
+    'image_denoising'
+    'image_super_resolution'
+    'ct_reconstruction'
+    'poisson_gray'
+    'poisson_gradient'
+    'poisson_laplace'
+    'sdf_regression'
+)
 
-tasks=('ct_reconstruction')
+# tasks=('ct_reconstruction')
 
 # SDF
 # 266 K iou=0.978
@@ -50,13 +61,6 @@ tasks=('ct_reconstruction')
 # hidden_grid_size=8
 # output_grid_size=8
 
-# 266K 
-kan_hidden_layers=4
-kan_hidden_features=64
-input_grid_size=2
-hidden_grid_size=8
-output_grid_size=8
-
 # 269K 19.70
 # kan_hidden_layers=4
 # kan_hidden_features=64
@@ -64,23 +68,32 @@ output_grid_size=8
 # hidden_grid_size=8
 # output_grid_size=16
 
-# pes=(NeRF RFF None)
-pes=(None)
+
+
+# 266K 
+kan_num_layers=6
+kan_layer_width=64
+input_grid_size=3
+hidden_grid_size=8
+output_grid_size=8
+
+pes=(None NeRF RFF)
+# pes=(None)
 
 for task in "${tasks[@]}"
 do
-    save_dir=logs/benchmark_tasks/$task
     for pe in "${pes[@]}"
     do
+        save_dir=logs/benchmark_kan/$task/"PE_${pe}"
         python $task.py --arch kan \
             --act fourier \
             --pe $pe \
             --save_dir $save_dir \
-            --exp_name "fourier_${pe}" \
-            --kan_hidden_layers $kan_hidden_layers \
-            --kan_hidden_features $kan_hidden_features \
+            --kan_num_layers $kan_num_layers \
+            --kan_layer_width $kan_layer_width \
             --input_grid_size $input_grid_size \
             --hidden_grid_size $hidden_grid_size \
-            --output_grid_size $output_grid_size
+            --output_grid_size $output_grid_size \
+            --save_vis
     done
 done

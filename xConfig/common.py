@@ -49,13 +49,13 @@ def get_opts_common(parser):
     
     # Model Shape
     parser.add_argument('--mlp_num_layers', type=int, default=6,
-                        help='number of KAN hidden layers')
+                        help='number of KAN layers')
     parser.add_argument('--mlp_layer_width', type=int, default=256,
-                        help='number of KAN hidden layer dim')
-    parser.add_argument('--kan_hidden_layers', type=int, default=4,
-                        help='number of KAN hidden layers')
-    parser.add_argument('--kan_hidden_features', type=int, default=64,
-                        help='number of KAN hidden layer dim')
+                        help='number of KAN layer width')
+    parser.add_argument('--kan_num_layers', type=int, default=6,
+                        help='number of KAN layers')
+    parser.add_argument('--kan_layer_width', type=int, default=64,
+                        help='number of KAN layer width')
    
     # KAN Grid size
     parser.add_argument('--input_grid_size', type=int, default=8,
@@ -85,7 +85,7 @@ def get_opts_common(parser):
     ###### Positional Encoding
     # FFN
     parser.add_argument('--ffn_scale', type=float, default=10.)
-    parser.add_argument('--mapping_input', type=int, default=256)
+    parser.add_argument('--mapping_input', type=int, default=32) # 256
     # NeRF
     parser.add_argument('--num_frequencies', type=int, default=4)
     # parser.add_argument('--disable_use_nyquist', action='store_false', help='')

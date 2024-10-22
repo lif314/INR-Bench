@@ -6,9 +6,10 @@ def get_inpainting_opts():
     get_opts_common(parser)
     parser.set_defaults(in_features=2)
     parser.set_defaults(out_features=3)
-    parser.set_defaults(input_grid_size=64)
-    parser.set_defaults(hidden_grid_size=16)
-    parser.set_defaults(output_grid_size=8)
+    # parser.set_defaults(input_grid_size=64)
+    # parser.set_defaults(hidden_grid_size=16)
+    # parser.set_defaults(output_grid_size=8)
+    parser.set_defaults(batch_size=8192)
 
     # Gaussian
     parser.set_defaults(gaussian_a=0.1)

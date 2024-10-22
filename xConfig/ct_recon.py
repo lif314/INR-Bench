@@ -7,9 +7,9 @@ def get_ct_opts():
     parser.set_defaults(in_features=2)
     parser.set_defaults(out_features=1)
 
-    parser.set_defaults(input_grid_size=3)
-    parser.set_defaults(hidden_grid_size=5)
-    parser.set_defaults(output_grid_size=7)
+    # parser.set_defaults(input_grid_size=3)
+    # parser.set_defaults(hidden_grid_size=5)
+    # parser.set_defaults(output_grid_size=7)
 
     # Gaussian
     parser.set_defaults(gaussian_a=0.1)

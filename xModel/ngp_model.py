@@ -209,7 +209,7 @@ class NGP_MLP(nn.Module):
             x = self.out_activation(x)
         return x
     
-from xModel.xKAN.kans import get_kan_layer
+from xModel.xKAN.kans import kan_layer_factory
 
 class NGP_KAN(nn.Module):
     """Multilayer perceptron
@@ -247,7 +247,7 @@ class NGP_KAN(nn.Module):
         self.out_activation = out_activation
         self.net = None
 
-        KANLayer = get_kan_layer(kan_basis_type=act)
+        KANLayer = kan_layer_factory(kan_basis_type=act)
         grid_size = 5
 
         """Initialize the torch version of the multi-layer perceptron."""

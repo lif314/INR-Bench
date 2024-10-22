@@ -1,7 +1,5 @@
-import os
 from xConfig.nerf import get_nerf_opts
 import torch
-import torch.nn as nn
 from collections import defaultdict
 
 from torch.utils.data import DataLoader
@@ -79,7 +77,7 @@ class NeRFSystem(LightningModule):
 
     def prepare_data(self):
         dataset = dataset_dict[self.hparams.dataset_name]
-        kwargs = {'root_dir': self.hparams.root_dir,
+        kwargs = {'root_dir': self.hparams.data_path,
                   'img_wh': tuple(self.hparams.img_wh)}
         if self.hparams.dataset_name == 'llff':
             kwargs['spheric_poses'] = self.hparams.spheric_poses

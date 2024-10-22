@@ -1,10 +1,15 @@
 import argparse
+from xConfig.common import get_opts_common
 
 def get_nerf_opts():
     parser = argparse.ArgumentParser()
+    get_opts_common(parser)
 
-    parser.add_argument('--root_dir', type=str,
-                        default='data/nerf/nerf_synthetic/lego',
+    parser.set_defaults(in_features=3) # xyz
+    parser.set_defaults(out_features=3) # rgb
+
+    # dataset parameters
+    parser.add_argument('--data_path', type=str, default='data/neural_radiance_filed/nerf_synthetic/lego',
                         help='root directory of dataset')
     
     parser.add_argument('--dataset_name', type=str, default='blender',

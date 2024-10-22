@@ -7,6 +7,7 @@ def get_gray_opts():
     get_opts_common(parser)
     parser.set_defaults(in_features=2)
     parser.set_defaults(out_features=1)
+    parser.set_defaults(batch_size=8192)
 
     # RFF Encoding
     parser.set_defaults(ffn_scale=10)
@@ -23,9 +24,10 @@ def get_grad_opts():
     get_opts_common(parser)
     parser.set_defaults(in_features=2)
     parser.set_defaults(out_features=1)
-    parser.set_defaults(input_grid_size=8)
-    parser.set_defaults(hidden_grid_size=5)
-    parser.set_defaults(output_grid_size=3)
+    # parser.set_defaults(input_grid_size=8)
+    # parser.set_defaults(hidden_grid_size=5)
+    # parser.set_defaults(output_grid_size=3)
+    parser.set_defaults(batch_size=8192)
 
     # RFF Encoding
     parser.set_defaults(ffn_scale=10)
@@ -41,7 +43,8 @@ def get_laplace_opts():
     get_opts_common(parser)
     parser.set_defaults(in_features=2)
     parser.set_defaults(out_features=1)
-    parser.set_defaults(batch_size=16384) # 65536=256*256
+    # parser.set_defaults(batch_size=16384) # 65536=256*256
+    parser.set_defaults(batch_size=8192)
 
     # RFF Encoding
     parser.set_defaults(ffn_scale=10)

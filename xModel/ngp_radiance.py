@@ -82,10 +82,10 @@ class NGP(nn.Module):
                 layer_width=32,
                 act=hparams.act,
                 act_trainable=False,
-                # outermost_linear=False,
-                outermost_linear=True,
+                outermost_linear=False,
+                # outermost_linear=True,
                 norm_type = "none",
-                # out_activation=nn.Sigmoid(),
+                out_activation=nn.Sigmoid(),
                 **kwargs
             )
 
@@ -108,28 +108,32 @@ class NGP(nn.Module):
         
         elif hparams.arch == 'kan':
             self.xyz_net = CoordinateKAN(
-                in_features=self.pe_encoder.get_out_dim(),
-                # hidden_features=64,
-                # hidden_layers=3,
-                # out_features=1,
-                # input_grid_size=256,
-                # hidden_grid_size=5,
-                # output_grid_size=3,
-                # outermost_linear=False,
-                # basis="fourier",
-                # norm_type="none"
+                in_dim=self.pe_encoder.get_out_dim(),
+                out_dim=32, # hparams.kan_layer_width
+                num_layers=1, # hparams.kan_num_layers
+                layer_width=32, # hparams.kan_layer_width
+                basis=hparams.act,
+                norm_type=hparams.norm,
+                input_grid_size=2, # hparams.input_grid_size
+                hidden_grid_size=2, # hparams.hidden_grid_size
+                output_grid_size=2,  # hparams.output_grid_size
+                skip_connections=None,
+                outermost_linear=False,
+                out_activation=None
             )
             self.rgb_net = CoordinateKAN(
-                # in_features=1,
-                # hidden_features=64,
-                # hidden_layers=3,
-                # out_features=1,
-                # input_grid_size=256,
-                # hidden_grid_size=5,
-                # output_grid_size=3,
-                # outermost_linear=False,
-                # basis="fourier",
-                # norm_type="none"
+                in_dim=self.xyz_net.out_dim + self.dir_encoder.get_out_dim(),
+                out_dim=3, # hparams.kan_layer_width
+                num_layers=2, # hparams.kan_num_layers
+                layer_width=32, # hparams.kan_layer_width
+                basis=hparams.act,
+                norm_type=hparams.norm,
+                input_grid_size=2, # hparams.input_grid_size
+                hidden_grid_size=2, # hparams.hidden_grid_size
+                output_grid_size=2, # hparams.output_grid_size
+                skip_connections=None,
+                outermost_linear=False,
+                out_activation=None
             )
 
         self.xyz_encoder = nn.Sequential(self.pe_encoder, self.xyz_net)

@@ -11,9 +11,9 @@ class GaussianEncoding(nn.Module):
         
         self.B_gauss = torch.randn((mapping_input, in_features), device="cuda") * self.scale
 
-        self.out_dim = mapping_input * in_features
-        if in_features == 1:
-            self.out_dim = self.out_dim * 2
+        self.out_dim = mapping_input * 2
+        # if in_features == 1:
+        #     self.out_dim = self.out_dim * 2
         
 
     def forward(self, coords):

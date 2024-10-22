@@ -6,14 +6,14 @@ def get_audio_opts():
     get_opts_common(parser)
     parser.set_defaults(in_features=1)
     parser.set_defaults(out_features=1)
-    parser.set_defaults(batch_size=8192)
+    parser.set_defaults(batch_size=16384)
     parser.set_defaults(lr=1e-4) # Why 4e-4 not work for sine?
 
-    parser.set_defaults(kan_hidden_layers=3)
-    parser.set_defaults(kan_hidden_features=64)
-    parser.set_defaults(input_grid_size=1024)
-    parser.set_defaults(hidden_grid_size=5)
-    parser.set_defaults(output_grid_size=3)
+    # parser.set_defaults(kan_hidden_layers=3)
+    # parser.set_defaults(kan_hidden_features=64)
+    # parser.set_defaults(input_grid_size=1024)
+    # parser.set_defaults(hidden_grid_size=5)
+    # parser.set_defaults(output_grid_size=3)
     parser.set_defaults(save_dir='logs/audio_regression')
 
     # Sine

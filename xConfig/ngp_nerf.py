@@ -13,7 +13,7 @@ def get_ngp_nerf_opts():
                         help='positional encoding')
 
     # dataset parameters
-    parser.add_argument('--data_path', type=str, default='', required=True,
+    parser.add_argument('--data_path', type=str, default='data/neural_radiance_filed/nerf_synthetic/lego',
                         help='root directory of dataset')
     
     parser.add_argument('--dataset_name', type=str, default='nerf',

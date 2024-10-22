@@ -1,6 +1,5 @@
 import torch
 import torch.nn as nn
-from typing import List
 
 # code modified from https://github.com/sidhu2690/RBF-KAN
 class RBFLinear(nn.Module):
@@ -9,6 +8,7 @@ class RBFLinear(nn.Module):
        self.grid_min = grid_min
        self.grid_max = grid_max
        self.num_grids = grid_size
+       #  grid_size >= (grid_max-grid_min) ===> grid_size >= 4
        self.grid = nn.Parameter(torch.linspace(grid_min, grid_max, grid_size), requires_grad=False)
        self.spline_weight = nn.Parameter(torch.randn(in_features*grid_size, out_features)*spline_weight_init_scale)
 
@@ -31,17 +31,17 @@ class RBFKANLayer(nn.Module):
        self.input_dim = input_dim
        self.output_dim = output_dim
        self.use_base_update = use_base_update
-    #    self.base_activation = base_activation()
+       self.base_activation = base_activation()
        self.spline_weight_init_scale = spline_weight_init_scale
        self.rbf_linear = RBFLinear(input_dim, output_dim, grid_min, grid_max, grid_size, spline_weight_init_scale)
-    #    self.base_linear = nn.Linear(input_dim, output_dim) if use_base_update else None
+       self.base_linear = nn.Linear(input_dim, output_dim) if use_base_update else None
 
    def forward(self, x):
        """
        x: [B. N]
        """
        ret = self.rbf_linear(x)
-    #    if self.use_base_update:
-    #        base = self.base_linear(self.base_activation(x))
-    #        ret = ret + base
+       if self.use_base_update:
+           base = self.base_linear(self.base_activation(x))
+           ret = ret + base
        return ret

@@ -6,12 +6,10 @@ def get_sdf_opts():
     get_opts_common(parser)
     parser.set_defaults(in_features=3)
     parser.set_defaults(out_features=1)
-    
-    # parser.set_defaults(kan_hidden_layers=4)
-    # parser.set_defaults(kan_hidden_features=64)
-    # parser.set_defaults(input_grid_size=8)
-    # parser.set_defaults(hidden_grid_size=8)
-    # parser.set_defaults(output_grid_size=8)
+
+    # RFF encoding
+    parser.set_defaults(ffn_scale=10)
+    parser.set_defaults(mapping_input=256)
 
     parser.add_argument('--res', type=int, default=512, help='resolution (N^3) of the mesh, same for xyz')
     parser.add_argument('--mcubes_thres', type=float, default=0.5, help='Threshold for marching cubes')

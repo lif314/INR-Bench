@@ -59,16 +59,19 @@ class INR(nn.Module):
                         **kwargs
                     )
         elif hparams.arch == 'kan':
-            self.net = CoordinateKAN(in_features=in_features,
-                        hidden_features=hparams.kan_hidden_features,
-                        hidden_layers=hparams.kan_hidden_layers,
-                        out_features=hparams.out_features,
+            self.net = CoordinateKAN(
+                        in_dim=in_features,
+                        out_dim=hparams.out_features,
+                        num_layers=hparams.kan_num_layers,
+                        layer_width=hparams.kan_layer_width,
+                        basis=hparams.act,
+                        norm_type=hparams.norm,
                         input_grid_size=hparams.input_grid_size,
                         hidden_grid_size=hparams.hidden_grid_size,
                         output_grid_size=hparams.output_grid_size,
-                        basis=hparams.act,
-                        norm_type=hparams.norm,
+                        skip_connections=None,
                         outermost_linear=False,
+                        out_activation=None
                     )
         elif hparams.arch == 'kan_mlp':
             kwargs = {
@@ -81,19 +84,21 @@ class INR(nn.Module):
                       'gabor_b': hparams.gabor_b,
                     }
             kan_net = CoordinateKAN(
-                        in_features=in_features,
-                        hidden_features=hparams.kan_hidden_features,
-                        hidden_layers=hparams.kan_hidden_layers,
-                        out_features=hparams.kan_hidden_features,
+                        in_dim=in_features,
+                        out_dim=hparams.kan_layer_width,
+                        num_layers=hparams.kan_num_layers,
+                        layer_width=hparams.kan_layer_width,
+                        basis=hparams.act,
+                        norm_type=hparams.norm,
                         input_grid_size=hparams.input_grid_size,
                         hidden_grid_size=hparams.hidden_grid_size,
                         output_grid_size=hparams.output_grid_size,
-                        basis=hparams.kan_act,
-                        norm_type=hparams.norm,
+                        skip_connections=None,
                         outermost_linear=False,
+                        out_activation=None
                     )
             mlp_net = CoordinateMLP(
-                        in_dim=hparams.kan_hidden_features,
+                        in_dim=hparams.kan_layer_width,
                         out_dim=hparams.out_features,
                         num_layers=hparams.mlp_num_layers,
                         layer_width=hparams.mlp_layer_width,
