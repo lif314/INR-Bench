@@ -10,6 +10,7 @@ pes=(RFF)
 # MLP+None 264K
 # MLP+NeRF 275K
 # MLP+RFF  394K   10, 256
+# MLP+RFF  280K   10, 32
 
 activations=(
     relu

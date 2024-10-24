@@ -120,7 +120,10 @@ def render_rays(models,
         out_chunks = []
         for i in range(0, B, chunk):
             # Embed positions by chunk
-            xyz_embedded = embedding_xyz(xyz_[i:i+chunk])
+            if embedding_xyz is not None:
+                xyz_embedded = embedding_xyz(xyz_[i:i+chunk])
+            else:
+                xyz_embedded = xyz_[i:i+chunk]
             if not weights_only:
                 xyzdir_embedded = torch.cat([xyz_embedded,
                                              dir_embedded[i:i+chunk]], 1)
@@ -179,7 +182,10 @@ def render_rays(models,
     near, far = rays[:, 6:7], rays[:, 7:8] # both (N_rays, 1)
 
     # Embed direction
-    dir_embedded = embedding_dir(rays_d) # (N_rays, embed_dir_channels)
+    if embedding_dir is not None:
+        dir_embedded = embedding_dir(rays_d) # (N_rays, embed_dir_channels)
+    else:
+        dir_embedded = rays_d
 
     # Sample depth points
     z_steps = torch.linspace(0, 1, N_samples, device=rays.device) # (N_samples)

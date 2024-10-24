@@ -40,15 +40,15 @@ mlp_layer_width=256
 mlp_num_layers=4
 
 activations=(
-    relu
-    prelu
-    scaled-sine
-    sine
-    dualrbf
-    gaussian
-    laplacian
-    super-gaussian
-    quadratic
+    # relu
+    # prelu
+    # scaled-sine
+    # sine
+    # dualrbf
+    # gaussian
+    # laplacian
+    # super-gaussian
+    # quadratic
     multi-quadratic
     expsin
     sinc

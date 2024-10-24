@@ -2,6 +2,7 @@ import torch
 import torch.nn as nn
 from xModel.xMLP.mlps import CoordinateMLP
 from xModel.xKAN.kans import CoordinateKAN
+from xPE.encodings import NeRFEncoding, RFFEncoding
 
 class Embedding(nn.Module):
     def __init__(self, in_channels, N_freqs, logscale=True):
@@ -127,8 +128,10 @@ class Embedding(nn.Module):
     
 class NeRF(nn.Module):
     def __init__(self,
-                 D=8, W=256,
-                 in_channels_xyz=63, in_channels_dir=27, 
+                 D=8,
+                 W=256,
+                 in_channels_xyz=3, # no positional encoding
+                 in_channels_dir=3, # no positional encoding
                  skips=[4],
                  hparams=None):
         """
@@ -145,28 +148,74 @@ class NeRF(nn.Module):
         self.in_channels_dir = in_channels_dir
         self.skips = skips
 
+        # positional encoding
+        self.embedding_xyz = None
+        self.embedding_dir = None
+        if hparams.pe == "NeRF":
+            self.embedding_xyz = NeRFEncoding(
+                in_dim=3,
+                num_frequencies=10,
+                min_freq_exp=0,
+                max_freq_exp=9,
+                include_input=True) # 10 is the default number
+            self.embedding_dir = NeRFEncoding(
+                in_dim=3,
+                num_frequencies=4,
+                min_freq_exp=0,
+                max_freq_exp=3,
+                include_input=True) # 4 is the default number
+        elif hparams.pe == "RFF":
+            self.embedding_xyz = RFFEncoding(
+                in_dim=3,
+                num_frequencies=10,
+                scale=10,
+                include_input=True) # 10 is the default number
+            self.embedding_dir = RFFEncoding(
+                in_dim=3,
+                num_frequencies=4,
+                scale=10,
+                include_input=True
+            ) # 4 is the default number
+
+        if self.embedding_xyz is not None and self.embedding_dir is not None:
+            self.in_channels_xyz = self.embedding_xyz.get_out_dim()
+            self.in_channels_dir = self.embedding_dir.get_out_dim()
+
+        # Model
         if hparams.arch == 'mlp':
+            kwargs = {
+                      'sine_w0': hparams.sine_w0,
+                      'sine_w': hparams.sine_w,
+                      'gaussian_a': hparams.gaussian_a,
+                      'gaussian_b': hparams.gaussian_b,
+                      'quadratic_a': hparams.quadratic_a,
+                      'gabor_a': hparams.gabor_a,
+                      'gabor_b': hparams.gabor_b,
+                    }
             self.xyz_encoder = CoordinateMLP(
-                in_dim=in_channels_xyz,
+                in_dim=self.in_channels_xyz,
                 out_dim=W,
                 layer_width=W,
                 num_layers=D,
                 skip_connections=self.skips,
                 act=hparams.act,
                 out_activation=None,
+                **kwargs
             )
             self.xyz_encoder_final = CoordinateMLP(
                 in_dim=W,
                 out_dim=W,
-                num_layers=1
+                num_layers=1,
+                **kwargs
             )
             self.dir_encoder = CoordinateMLP(
-                in_dim=W+in_channels_dir,
+                in_dim=W+self.in_channels_dir,
                 out_dim=W//2,
                 layer_width=W//2,
                 num_layers=1,
                 act=hparams.act,
-                out_activation=None
+                out_activation=None,
+                **kwargs
             )
             self.sigma = CoordinateMLP(
                 in_dim=W,
@@ -174,20 +223,22 @@ class NeRF(nn.Module):
                 num_layers=1,
                 layer_width=W,
                 act=hparams.act,
-                out_activation=None
+                out_activation=None,
+                **kwargs
             )
             self.rgb = CoordinateMLP(
                 in_dim=W//2,
                 out_dim=3,
                 num_layers=1,
                 act=hparams.act,
-                out_activation= nn.Sigmoid()
+                out_activation= nn.Sigmoid(),
+                **kwargs
             )
         if hparams.arch == 'kan':
             kan_layer_with = 32
             kan_layer_depth= 8
             self.xyz_encoder = CoordinateKAN(
-                in_dim=in_channels_xyz,
+                in_dim=self.in_channels_xyz,
                 out_dim=kan_layer_with,
                 layer_width=kan_layer_with,
                 num_layers=kan_layer_depth,
@@ -201,7 +252,7 @@ class NeRF(nn.Module):
                 num_layers=1
             )
             self.dir_encoder = CoordinateKAN(
-                in_dim=kan_layer_with+in_channels_dir,
+                in_dim=kan_layer_with+self.in_channels_dir,
                 out_dim=kan_layer_with//2,
                 layer_width=kan_layer_with//2,
                 num_layers=1,

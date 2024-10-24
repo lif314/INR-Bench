@@ -1,6 +1,7 @@
 from xConfig.vanilla_nerf import get_vanilla_nerf_opts
 import torch
 from collections import defaultdict
+import os
 
 from torch.utils.data import DataLoader
 from xDataset.vanilla_nerf_dataset import dataset_dict
@@ -36,15 +37,20 @@ class NeRFSystem(LightningModule):
 
         self.loss = loss_dict[hparams.loss_type]()
 
-        self.embedding_xyz = Embedding(3, 10) # 10 is the default number
-        self.embedding_dir = Embedding(3, 4) # 4 is the default number
-        self.embeddings = [self.embedding_xyz, self.embedding_dir]
+        # self.embedding_xyz = Embedding(3, 10) # 10 is the default number
+        # self.embedding_dir = Embedding(3, 4) # 4 is the default number
 
-        self.nerf_coarse = NeRF(hparams)
+        
+
+        self.nerf_coarse = NeRF(hparams=hparams)
+
+        self.embeddings = [self.nerf_coarse.embedding_xyz, self.nerf_coarse.embedding_dir]
         self.models = [self.nerf_coarse]
         if hparams.N_importance > 0:
-            self.nerf_fine = NeRF()
+            self.nerf_fine = NeRF(hparams=hparams)
             self.models += [self.nerf_fine]
+
+        print("nerf_coarse: ", self.nerf_coarse)
 
     def decode_batch(self, batch):
         rays = batch['rays'] # (B, 8)

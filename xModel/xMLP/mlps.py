@@ -32,6 +32,7 @@ class CoordinateMLP(nn.Module):
         self.norm_type = norm_type
         self.act_type = act
         self.act_trainable = act_trainable
+        self.tmp_skips = []
 
         self.weight_init = weight_init_factory(self.act_type, **kwargs)
         
@@ -59,6 +60,7 @@ class CoordinateMLP(nn.Module):
                         layers.append(activation_factory(self.act_type, self.act_trainable, **kwargs))
                 elif i in self._skip_connections:
                     layers.append(nn.Linear(self.layer_width + self.in_dim, self.layer_width))
+                    self.tmp_skips.append(len(layers)-1)
                     if self.norm_type != 'none':
                         layers.append(norm_factory(self.norm_type, self.layer_width))
                     layers.append(activation_factory(self.act_type, self.act_trainable, **kwargs))
@@ -96,7 +98,7 @@ class CoordinateMLP(nn.Module):
         x = in_tensor
         for i, layer in enumerate(self.layers):
             # as checked in `build_nn_modules`, 0 should not be in `_skip_connections`
-            if i in self._skip_connections:
+            if i in self.tmp_skips:
                 x = torch.cat([in_tensor, x], -1)
             x = layer(x)
         return x

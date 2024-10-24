@@ -16,8 +16,8 @@ def get_vanilla_nerf_opts():
                         choices=['blender', 'llff'],
                         help='which dataset to train/val')
     
-    parser.add_argument('--img_wh', nargs="+", type=int, default=[800, 800],
-                        help='resolution (img_w, img_h) of the image')
+    # parser.add_argument('--img_wh', nargs="+", type=int, default=[800, 800],
+    #                     help='resolution (img_w, img_h) of the image')
     
     parser.set_defaults(img_wh=[800, 800])
     
@@ -26,7 +26,7 @@ def get_vanilla_nerf_opts():
 
     parser.add_argument('--N_samples', type=int, default=64,
                         help='number of coarse samples')
-    parser.add_argument('--N_importance', type=int, default=128,
+    parser.add_argument('--N_importance', type=int, default=128, # 128
                         help='number of additional fine samples')
     parser.add_argument('--use_disp', default=False, action="store_true",
                         help='use disparity depth sampling')
@@ -41,7 +41,7 @@ def get_vanilla_nerf_opts():
 
     parser.set_defaults(batch_size=1024)
     parser.set_defaults(num_epochs=16)
-    parser.add_argument(lr=5e-4)
+    parser.set_defaults(lr=5e-4)
     
     parser.add_argument('--chunk', type=int, default=32*1024,
                         help='chunk size to split the input to avoid OOM')
@@ -51,6 +51,8 @@ def get_vanilla_nerf_opts():
 
     parser.add_argument('--ckpt_path', type=str, default=None,
                         help='pretrained checkpoint path to load')
+    parser.add_argument('--val_only', action='store_true', default=False,
+                        help='run only validation (need to provide ckpt_path)')
     parser.add_argument('--prefixes_to_ignore', nargs='+', type=str, default=['loss'],
                         help='the prefixes to ignore in the checkpoint state dict')
 
