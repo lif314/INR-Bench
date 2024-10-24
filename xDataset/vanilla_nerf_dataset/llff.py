@@ -6,7 +6,7 @@ import os
 from PIL import Image
 from torchvision import transforms as T
 
-from xDataset.nerf_dataset.ray_utils import *
+from xDataset.vanilla_nerf_dataset.ray_utils import *
 
 
 def normalize(v):

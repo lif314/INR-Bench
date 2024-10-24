@@ -1,17 +1,17 @@
 #!/bin/bash
-export CUDA_VISIBLE_DEVICES=0
+export CUDA_VISIBLE_DEVICES=1
 
 task=image_regression
-kan_act=rbf
+kan_act=bspline
 # mlp_act=sine
 pe=None
 
 # 260K 
 kan_num_layers=4
 kan_layer_width=64
-input_grid_size=3
-hidden_grid_size=3
-output_grid_size=3
+input_grid_size=4
+hidden_grid_size=4
+output_grid_size=4
 mlp_layer_width=256
 mlp_num_layers=4
 
@@ -38,7 +38,7 @@ activations=(
 for mlp_act in "${activations[@]}"
 do
     save_dir=logs/benchmark_kanmlp/$task/$kan_act
-    python $task.py --arch kanmlp \
+    python $task.py --arch kamp \
         --kan_act $kan_act \
         --mlp_act $mlp_act \
         --pe $pe \

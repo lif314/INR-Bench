@@ -1,7 +1,7 @@
 def get_opts_common(parser):
     # Model
     parser.add_argument('--arch', type=str, default='mlp',
-                        choices=['mlp', 'kan', 'kanmlp'],
+                        choices=['mlp', 'kan', 'kamp'],
                         help='Model Arch')
     parser.add_argument('--act', type=str, default='relu',
                         choices=[

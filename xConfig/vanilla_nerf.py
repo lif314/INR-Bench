@@ -18,6 +18,9 @@ def get_vanilla_nerf_opts():
     
     parser.add_argument('--img_wh', nargs="+", type=int, default=[800, 800],
                         help='resolution (img_w, img_h) of the image')
+    
+    parser.set_defaults(img_wh=[800, 800])
+    
     parser.add_argument('--spheric_poses', default=False, action="store_true",
                         help='whether images are taken in spheric poses (for llff)')
 
@@ -36,12 +39,13 @@ def get_vanilla_nerf_opts():
                         choices=['mse'],
                         help='loss to use')
 
-    parser.add_argument('--batch_size', type=int, default=1024,
-                        help='batch size')
+    parser.set_defaults(batch_size=1024)
+    parser.set_defaults(num_epochs=16)
+    parser.add_argument(lr=5e-4)
+    
     parser.add_argument('--chunk', type=int, default=32*1024,
                         help='chunk size to split the input to avoid OOM')
-    parser.add_argument('--num_epochs', type=int, default=16,
-                        help='number of training epochs')
+    
     parser.add_argument('--num_gpus', type=int, default=1,
                         help='number of gpus')
 
@@ -53,8 +57,7 @@ def get_vanilla_nerf_opts():
     parser.add_argument('--optimizer', type=str, default='adam',
                         help='optimizer type',
                         choices=['sgd', 'adam', 'radam', 'ranger'])
-    parser.add_argument('--lr', type=float, default=5e-4,
-                        help='learning rate')
+    
     parser.add_argument('--momentum', type=float, default=0.9,
                         help='learning rate momentum')
     parser.add_argument('--weight_decay', type=float, default=0,
@@ -80,10 +83,6 @@ def get_vanilla_nerf_opts():
                         help='exponent for polynomial learning rate decay')
     ###########################
 
-    parser.add_argument('--save_dir', type=str, default='logs/nerf',
-                        help='experiment log dir')
-    
-    parser.add_argument('--exp_name', type=str, default='exp',
-                        help='experiment name')
+    parser.set_defaults(save_dir='logs/vanilla_nerf')
 
     return parser.parse_args()

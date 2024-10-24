@@ -62,7 +62,7 @@ activations=(
 for mlp_act in "${activations[@]}"
 do
     save_dir=logs/benchmark_kanmlp/$task/$kan_act
-    python $task.py --arch kanmlp \
+    python $task.py --arch kamp \
         --kan_act $kan_act \
         --mlp_act $mlp_act \
         --pe $pe \

@@ -73,7 +73,7 @@ class INR(nn.Module):
                         outermost_linear=False,
                         out_activation=None
                     )
-        elif hparams.arch == 'kanmlp':
+        elif hparams.arch == 'kamp':
             kwargs = {
                       'sine_w0': hparams.sine_w0,
                       'sine_w': hparams.sine_w,
