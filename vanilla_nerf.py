@@ -1,4 +1,4 @@
-from xConfig.nerf import get_nerf_opts
+from xConfig.nerf import get_vanilla_nerf_opts
 import torch
 from collections import defaultdict
 
@@ -166,7 +166,7 @@ class NeRFSystem(LightningModule):
         
 
 if __name__ == '__main__':
-    hparams = get_nerf_opts()
+    hparams = get_vanilla_nerf_opts()
     system = NeRFSystem(hparams)
 
     # checkpoint_callback = ModelCheckpoint(filepath=os.path.join(f'ckpts/{hparams.exp_name}',

@@ -26,6 +26,10 @@ def get_denoising_opts():
     parser.set_defaults(gabor_a=1.)
     parser.set_defaults(gabor_b=1.)
 
+    # RFF encoding
+    parser.set_defaults(ffn_scale=10)
+    parser.set_defaults(mapping_input=32)
+
     # Create a noisy image using realistic sensor measurement
         # tau = photon_tau # Photon noise
         # noise_snr = noise_snr # Readout noise

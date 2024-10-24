@@ -16,7 +16,7 @@ def get_rgb_opts():
 
     parser.set_defaults(gaussian_a=0.1)
 
-    parser.set_defaults(ffn_scale=100)
+    parser.set_defaults(ffn_scale=10)
     parser.set_defaults(mapping_input=32)
     
     parser.set_defaults(img_wh=[512, 512])

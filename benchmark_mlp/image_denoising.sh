@@ -1,8 +1,9 @@
 #!/bin/bash
 export CUDA_VISIBLE_DEVICES=0
 
+# 0196
 dataseq=(
-    '0055'
+    '0196'
 )
 
 # pes=(NeRF RFF None)

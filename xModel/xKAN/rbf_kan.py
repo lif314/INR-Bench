@@ -26,7 +26,7 @@ class RBFKANLayer(nn.Module):
                 grid_size: int = 8,
                 base_activation = nn.SiLU,
                 spline_weight_init_scale: float = 0.1,
-                use_base_update=False):
+                use_base_update=True):
        super().__init__()
        self.input_dim = input_dim
        self.output_dim = output_dim

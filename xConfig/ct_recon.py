@@ -19,7 +19,7 @@ def get_ct_opts():
     parser.set_defaults(gabor_b=1.)
 
     # RFF Encoding
-    parser.set_defaults(ffn_scale=10)
+    parser.set_defaults(ffn_scale=5)
     parser.set_defaults(mapping_input=32)
 
     parser.set_defaults(num_epochs=2000)
@@ -30,6 +30,6 @@ def get_ct_opts():
     parser.set_defaults(save_dir='logs/ct_reconstruction')
     parser.add_argument('--data_path', type=str, default='data/ct_reconstruction/img_377.png',
                         help='path to the image to reconstruct')
-    parser.add_argument('--proj', type=int, default=100, help='Number of CT measurements')
+    parser.add_argument('--proj', type=int, default=150, help='Number of CT measurements')
 
     return parser.parse_args()

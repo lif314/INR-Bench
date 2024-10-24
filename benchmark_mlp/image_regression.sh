@@ -5,7 +5,11 @@ export CUDA_VISIBLE_DEVICES=0
 dataseq=('00')
 
 # pes=(None NeRF RFF)
-pes=(RFF)
+pes=(NeRF RFF)
+
+# norms=(none layer batch cross global)
+# norms=(layer batch cross global)
+norms=(layer batch)
 
 # MLP+None 264K
 # MLP+NeRF 275K
@@ -38,14 +42,18 @@ do
     do
         for pe in "${pes[@]}"
         do
-            save_dir=logs/benchmark_mlp/image_regression/$dataname/"PE_${pe}"
-            python image_regression.py --arch mlp \
-                --act $nonlin \
-                --pe $pe \
-                --save_dir $save_dir \
-                --batch_size 8192 \
-                --data_path $data_path \
-                --save_vis
+            for norm in "${norms[@]}"
+            do
+                save_dir=logs/benchmark_mlp/image_regression/$dataname/"PE_${pe}_${norm}"
+                python image_regression.py --arch mlp \
+                    --act $nonlin \
+                    --pe $pe \
+                    --save_dir $save_dir \
+                    --batch_size 8192 \
+                    --data_path $data_path \
+                    --norm $norm \
+                    --save_vis
+            done
         done
     done
 done

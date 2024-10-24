@@ -55,7 +55,8 @@ class CoordinateMLP(nn.Module):
                         layers.append(norm_factory(self.norm_type, self.layer_width))
                     if self.first_sine_act is not None:
                         layers.append(self.first_sine_act)
-                    layers.append(activation_factory(self.act_type, self.act_trainable, **kwargs))
+                    else:
+                        layers.append(activation_factory(self.act_type, self.act_trainable, **kwargs))
                 elif i in self._skip_connections:
                     layers.append(nn.Linear(self.layer_width + self.in_dim, self.layer_width))
                     if self.norm_type != 'none':
@@ -74,7 +75,7 @@ class CoordinateMLP(nn.Module):
                 layers.append(self.out_activation)
             else:
                 layers.append(activation_factory(self.act_type, self.act_trainable, **kwargs))
-            
+        
         self.layers = nn.ModuleList(layers)
 
         if self.weight_init is not None:

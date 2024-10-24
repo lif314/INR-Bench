@@ -73,7 +73,7 @@ class INR(nn.Module):
                         outermost_linear=False,
                         out_activation=None
                     )
-        elif hparams.arch == 'kan_mlp':
+        elif hparams.arch == 'kanmlp':
             kwargs = {
                       'sine_w0': hparams.sine_w0,
                       'sine_w': hparams.sine_w,
@@ -88,7 +88,7 @@ class INR(nn.Module):
                         out_dim=hparams.kan_layer_width,
                         num_layers=hparams.kan_num_layers,
                         layer_width=hparams.kan_layer_width,
-                        basis=hparams.act,
+                        basis=hparams.kan_act,
                         norm_type=hparams.norm,
                         input_grid_size=hparams.input_grid_size,
                         hidden_grid_size=hparams.hidden_grid_size,
@@ -102,7 +102,7 @@ class INR(nn.Module):
                         out_dim=hparams.out_features,
                         num_layers=hparams.mlp_num_layers,
                         layer_width=hparams.mlp_layer_width,
-                        act=hparams.act,
+                        act=hparams.mlp_act,
                         act_trainable=hparams.act_trainable,
                         outermost_linear=True,
                         norm_type=hparams.norm,

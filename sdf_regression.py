@@ -65,7 +65,7 @@ class SDFCoordSystem(BaseCoordSystem):
 
         metrics_txt = []
         metrics_txt.append(f"epoch: {self.current_epoch}\n")
-        metrics_txt.append(f"val/psnr:  {full_iou}\n\n")
+        metrics_txt.append(f"val/iou:  {full_iou}\n\n")
 
         with open(os.path.join(self.logger.log_dir, "metrics.txt"), "a") as file:
             file.writelines(metrics_txt)

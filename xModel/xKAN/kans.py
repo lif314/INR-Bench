@@ -80,6 +80,9 @@ def kan_layer_factory(kan_basis_type='bspline'):
     elif kan_basis_type == 'bsrbf':
         from xModel.xKAN.bsrbf_kan import BSRBFKANLayer
         return BSRBFKANLayer
+    elif kan_basis_type == 'myGaussian':
+        from xModel.xKAN.myGaussian import GaussianKANLayer
+        return GaussianKANLayer
     else:
         print("Not Implemented!!!")
 

@@ -1,7 +1,7 @@
 import argparse
 from xConfig.common import get_opts_common
 
-def get_nerf_opts():
+def get_vanilla_nerf_opts():
     parser = argparse.ArgumentParser()
     get_opts_common(parser)
 

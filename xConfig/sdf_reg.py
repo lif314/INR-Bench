@@ -9,7 +9,7 @@ def get_sdf_opts():
 
     # RFF encoding
     parser.set_defaults(ffn_scale=10)
-    parser.set_defaults(mapping_input=256)
+    parser.set_defaults(mapping_input=32)
 
     parser.add_argument('--res', type=int, default=512, help='resolution (N^3) of the mesh, same for xyz')
     parser.add_argument('--mcubes_thres', type=float, default=0.5, help='Threshold for marching cubes')

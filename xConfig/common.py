@@ -1,7 +1,7 @@
 def get_opts_common(parser):
     # Model
     parser.add_argument('--arch', type=str, default='mlp',
-                        choices=['mlp', 'kan', 'kan_mlp'],
+                        choices=['mlp', 'kan', 'kanmlp'],
                         help='Model Arch')
     parser.add_argument('--act', type=str, default='relu',
                         choices=[
@@ -22,7 +22,7 @@ def get_opts_common(parser):
                             'tanhshrink',    'smoothedrelu',    'gabor',
                             'dualrbf',
                             # KAN Basis Functions
-                            'bspline',       'grbf',         'rbf',
+                            'bspline',       'grbf',         'rbf', 'myGaussian',
                             'fourier',       'taylor',       'bsrbf',
                             'fcn_interpo',   'chebyshev',    'jacobi',
                             'bessel',        'chebyshev2',   'fibonacci',
@@ -33,11 +33,37 @@ def get_opts_common(parser):
                             'sine',          
                         ],
                         help='network structure')
-    parser.add_argument('--kan_act', type=str, default='None',
-                        choices=['fourier', 'rbf', 'bspline'],
+    parser.add_argument('--kan_act', type=str, default='fourier',
+                        choices=[
+                            'bspline',       'grbf',         'rbf', 'myGaussian',
+                            'fourier',       'taylor',       'bsrbf',
+                            'fcn_interpo',   'chebyshev',    'jacobi',
+                            'bessel',        'chebyshev2',   'fibonacci',
+                            'hermite',       'legendre',     'gegenbauer',
+                            'lucas',         'laguerre',     'mexican_hat',
+                            'morlet',        'dog',          'meyer',
+                            'shannon',       'bump',         'relu',
+                            'sine',          
+                        ],
                         help='positional encoding')
-    parser.add_argument('--mlp_act', type=str, default='None',
-                        choices=['relu', 'sine', 'gaussian'],
+    parser.add_argument('--mlp_act', type=str, default='relu',
+                         choices=[
+                            'relu',          'sigmoid',         'sine',
+                            'scaled-sine',   'tanh',            'selu',
+                            'gelu',          'elu',             'prelu',
+                            'silu',          'softplus',        'swish',
+                            'msoftplus',     'sinc',            'gaussian',
+                            'quadratic',     'multi-quadratic', 'laplacian',
+                            'super-gaussian','expsin',          'complexgabor',
+                            'realgabor',
+                            'softexp',       'blu',             'aplu',
+                            'pelu',          'rrelu',           'hardtanh',
+                            'relu6',         'hardsigmoid',     'hardswish',
+                            'celu',          'hardshrink',      'leakyrelu',
+                            'logsigmoid',    'softshrink',      'softsign',
+                            'tanhshrink',    'smoothedrelu',    'gabor',
+                            'dualrbf',
+                        ],
                         help='positional encoding')
     parser.add_argument('--pe', type=str, default='None',
                         choices=['NeRF', 'RFF', 'None'],

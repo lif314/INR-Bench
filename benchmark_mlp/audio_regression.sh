@@ -8,13 +8,14 @@ dataseq=(
     # 'gtzan_blues00000'    # 30s
 )
 
+# if using positional encoding, sine_w0=30
 # pes=(NeRF RFF None)
 pes=(RFF)
 
-# MLP+None 263K
-# MLP+NeRF 270K
+# MLP+None 263K sine_w0=3000
+# MLP+NeRF 270K sine_w0=30
 # MLP+RFF  280K 100, 32
-# MLP+RFF  280K 1000, 32
+# MLP+RFF  280K 1000, 32 good!
 # MLP+RFF  394K 10, 256
 
 activations=(
@@ -44,12 +45,20 @@ do
         for pe in "${pes[@]}"
         do
             save_dir=logs/benchmark_mlp/audio_regression/$dataname/"PE_${pe}"
+            
+            # if "$pe" == "None"; then
+            #     sine_w0=3000
+            # else
+            #     sine_w0=30 # if using positional encoding, sine_w0 must be small
+            # fi
+
             python audio_regression.py --arch mlp \
                 --act $nonlin \
                 --pe $pe \
                 --save_dir $save_dir \
                 --batch_size 16384 \
                 --data_path $data_path \
+                --sine_w0 30 \
                 --save_vis
         done
     done

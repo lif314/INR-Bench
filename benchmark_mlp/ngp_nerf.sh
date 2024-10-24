@@ -14,22 +14,22 @@ pes=(None)
 # MLP+None 16.8M
 
 activations=(
-    # relu
-    # prelu
-    # scaled-sine
+    relu
+    prelu
+    scaled-sine
     sine
-    # dualrbf
-    # gaussian
-    # laplacian
-    # super-gaussian
-    # quadratic
-    # multi-quadratic
-    # expsin
-    # sinc
-    # realgabor
-    # gabor
-    # sigmoid
-    # tanh
+    dualrbf
+    gaussian
+    laplacian
+    super-gaussian
+    quadratic
+    multi-quadratic
+    expsin
+    sinc
+    realgabor
+    gabor
+    sigmoid
+    tanh
 )
 
 for dataname in "${dataseq[@]}"
