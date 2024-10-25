@@ -114,6 +114,7 @@ class CoordinateKAN(nn.Module):
         self.input_grid_size = input_grid_size
         self.hidden_grid_size = hidden_grid_size
         self.output_grid_size = output_grid_size
+        self.tmp_skips = []
 
         layers = []
         if self.num_layers == 1:
@@ -133,6 +134,8 @@ class CoordinateKAN(nn.Module):
                     layers.append(
                         kan_layer_factory(self.basis_type)(self.in_dim + self.layer_width, self.layer_width, self.hidden_grid_size)
                     )
+                    self.tmp_skips.append(len(layers)-1) # store skip layer index
+
                     if self.norm_type != 'none':
                         layers.append(norm_factory(self.norm_type, self.layer_width))
                 else:
@@ -167,7 +170,7 @@ class CoordinateKAN(nn.Module):
         x = in_tensor
         for i, layer in enumerate(self.layers):
             # as checked in `build_nn_modules`, 0 should not be in `_skip_connections`
-            if i in self._skip_connections:
+            if i in self.tmp_skips:
                 x = torch.cat([in_tensor, x], -1)
             x = layer(x)
         return x

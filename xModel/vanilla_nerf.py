@@ -241,20 +241,30 @@ class NeRF(nn.Module):
             )
             
         if hparams.arch == 'kan':
-            kan_layer_with = 32
-            kan_layer_depth= 6
+            kan_layer_with = 64
+            kan_layer_depth= 8
+            grid_size = 4
             self.xyz_encoder = CoordinateKAN(
                 in_dim=self.in_channels_xyz,
                 out_dim=kan_layer_with,
                 layer_width=kan_layer_with,
                 num_layers=kan_layer_depth,
                 skip_connections=self.skips,
-                act=hparams.act,
+                input_grid_size=grid_size,
+                hidden_grid_size=grid_size,
+                output_grid_size=grid_size,
+                basis=hparams.act,
+                outermost_linear=False,
                 out_activation=None,
             )
             self.xyz_encoder_final = CoordinateKAN(
                 in_dim=kan_layer_with,
                 out_dim=kan_layer_with,
+                basis=hparams.act,
+                input_grid_size=grid_size,
+                hidden_grid_size=grid_size,
+                output_grid_size=grid_size,
+                outermost_linear=False,
                 num_layers=1
             )
             self.dir_encoder = CoordinateKAN(
@@ -262,7 +272,11 @@ class NeRF(nn.Module):
                 out_dim=kan_layer_with//2,
                 layer_width=kan_layer_with//2,
                 num_layers=1,
-                act=hparams.act,
+                basis=hparams.act,
+                input_grid_size=grid_size,
+                hidden_grid_size=grid_size,
+                output_grid_size=grid_size,
+                outermost_linear=False,
                 out_activation=None
             )
             self.sigma = CoordinateKAN(
@@ -270,15 +284,24 @@ class NeRF(nn.Module):
                 out_dim=1,
                 num_layers=1,
                 layer_width=kan_layer_with,
-                act=hparams.act,
+                basis=hparams.act,
+                input_grid_size=grid_size,
+                hidden_grid_size=grid_size,
+                output_grid_size=grid_size,
+                outermost_linear=False,
                 out_activation=None
             )
             self.rgb = CoordinateKAN(
                 in_dim=kan_layer_with//2,
                 out_dim=3,
                 num_layers=1,
-                act=hparams.act,
-                out_activation= nn.Sigmoid()
+                basis=hparams.act,
+                input_grid_size=grid_size,
+                hidden_grid_size=grid_size,
+                output_grid_size=grid_size,
+                outermost_linear=False,
+                out_activation=None
+                # out_activation= nn.Sigmoid()
             )
             
     def forward(self, x, sigma_only=False):
