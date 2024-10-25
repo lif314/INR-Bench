@@ -2,6 +2,8 @@ from xConfig.vanilla_nerf import get_vanilla_nerf_opts
 import torch
 from collections import defaultdict
 import os
+from einops import rearrange
+import imageio
 
 from torch.utils.data import DataLoader
 from xDataset.vanilla_nerf_dataset import dataset_dict
@@ -22,7 +24,7 @@ from pytorch_lightning.callbacks import ModelCheckpoint
 from pytorch_lightning import LightningModule, Trainer
 
 from pytorch_lightning import LightningModule, Trainer, seed_everything
-from pytorch_lightning.callbacks import TQDMProgressBar, ModelSummary
+from pytorch_lightning.callbacks import TQDMProgressBar
 from pytorch_lightning.loggers import TensorBoardLogger
 
 seed_everything(42, workers=True)
@@ -39,8 +41,6 @@ class NeRFSystem(LightningModule):
 
         # self.embedding_xyz = Embedding(3, 10) # 10 is the default number
         # self.embedding_dir = Embedding(3, 4) # 4 is the default number
-
-        
 
         self.nerf_coarse = NeRF(hparams=hparams)
 
@@ -135,7 +135,8 @@ class NeRFSystem(LightningModule):
         log = {'val_loss': self.loss(results, rgbs)}
         typ = 'fine' if 'rgb_fine' in results else 'coarse'
     
-        if batch_nb == 0:
+        # if batch_nb == 0:
+        if not self.hparams.no_save_test: # save test image to disk
             W, H = self.hparams.img_wh
             img = results[f'rgb_{typ}'].view(H, W, 3).cpu()
             img = img.permute(2, 0, 1) # (3, H, W)
@@ -144,7 +145,21 @@ class NeRFSystem(LightningModule):
             stack = torch.stack([img_gt, img, depth]) # (3, 3, H, W)
             self.logger.experiment.add_images('val/GT_pred_depth',
                                                stack, self.global_step)
+            # save disk
+            idx = batch['idx'].item()
+            rgb_pred_np = results[f'rgb_{typ}'].cpu().numpy()
+            rgb_pred_np = rearrange(rgb_pred_np, '(h w) c -> h w c', h=H)
+            rgb_pred_np = (rgb_pred_np*255).astype(np.uint8)
+            depth_np = results[f'depth_{typ}'].cpu().numpy()
+            depth_np = depth2img(rearrange(depth_np, '(h w) -> h w', h=H))
+            
+            val_dir = os.path.join(self.logger.log_dir, f"pred_{self.current_epoch}")
 
+            os.makedirs(val_dir, exist_ok=True)
+            imageio.imsave(os.path.join(val_dir, f'{idx:03d}_{typ}_rgb.png'), rgb_pred_np)
+            imageio.imsave(os.path.join(val_dir, f'{idx:03d}_{typ}_depth.png'), depth_np)
+            
+           
         log['val_psnr'] = psnr(results[f'rgb_{typ}'], rgbs)
 
         self.validation_step_outputs.append(log)
@@ -165,7 +180,6 @@ class NeRFSystem(LightningModule):
             file.writelines(metrics_txt)
 
         self.validation_step_outputs.clear()  # free memory
-
         
 
 if __name__ == '__main__':
@@ -183,16 +197,15 @@ if __name__ == '__main__':
                               save_top_k=5)
     
     pbar = TQDMProgressBar(refresh_rate=1)
-    model_summary = ModelSummary(max_depth=-1)
 
-    callbacks = [ckpt_cb, pbar, model_summary]
+    callbacks = [ckpt_cb, pbar]
 
     logger = TensorBoardLogger(save_dir=hparams.save_dir,
                                name=hparams.act,
                                default_hp_metric=False)
 
     trainer = Trainer(max_epochs=hparams.num_epochs,
-                      check_val_every_n_epoch=hparams.num_epochs,
+                      check_val_every_n_epoch=hparams.num_epochs//2,
                       callbacks=callbacks,
                       logger=logger,
                       enable_model_summary=True,

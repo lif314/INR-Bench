@@ -40,7 +40,7 @@ def get_vanilla_nerf_opts():
                         help='loss to use')
 
     parser.set_defaults(batch_size=1024)
-    parser.set_defaults(num_epochs=16)
+    parser.set_defaults(num_epochs=16) # 16
     parser.set_defaults(lr=5e-4)
     
     parser.add_argument('--chunk', type=int, default=32*1024,
@@ -86,5 +86,7 @@ def get_vanilla_nerf_opts():
     ###########################
 
     parser.set_defaults(save_dir='logs/vanilla_nerf')
+    parser.add_argument('--no_save_test', action='store_true', default=False,
+                        help='whether to save test image and video')
 
     return parser.parse_args()

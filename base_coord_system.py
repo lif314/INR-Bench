@@ -115,7 +115,7 @@ def run_main(system, hparams):
     torch.set_float32_matmul_precision('high')
 
     logger = TensorBoardLogger(save_dir=hparams.save_dir,
-                               name=f"{hparams.kan_act}_{hparams.mlp_act}" if hparams.arch == "kanmlp" else hparams.act,
+                               name=f"{hparams.kan_act}_{hparams.mlp_act}" if hparams.arch == "kamp" else hparams.act,
                                default_hp_metric=False)
 
     pbar = TQDMProgressBar(refresh_rate=1)

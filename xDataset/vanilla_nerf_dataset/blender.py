@@ -104,6 +104,7 @@ class BlenderDataset(Dataset):
             sample = {'rays': rays,
                       'rgbs': img,
                       'c2w': c2w,
-                      'valid_mask': valid_mask}
+                      'valid_mask': valid_mask,
+                      'idx': idx}
 
         return sample

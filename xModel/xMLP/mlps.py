@@ -60,7 +60,8 @@ class CoordinateMLP(nn.Module):
                         layers.append(activation_factory(self.act_type, self.act_trainable, **kwargs))
                 elif i in self._skip_connections:
                     layers.append(nn.Linear(self.layer_width + self.in_dim, self.layer_width))
-                    self.tmp_skips.append(len(layers)-1)
+                    self.tmp_skips.append(len(layers)-1) # store skip layer index
+                    
                     if self.norm_type != 'none':
                         layers.append(norm_factory(self.norm_type, self.layer_width))
                     layers.append(activation_factory(self.act_type, self.act_trainable, **kwargs))

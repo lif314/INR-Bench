@@ -199,6 +199,7 @@ class NeRF(nn.Module):
                 num_layers=D,
                 skip_connections=self.skips,
                 act=hparams.act,
+                outermost_linear=False,
                 out_activation=None,
                 **kwargs
             )
@@ -206,6 +207,7 @@ class NeRF(nn.Module):
                 in_dim=W,
                 out_dim=W,
                 num_layers=1,
+                outermost_linear=True,
                 **kwargs
             )
             self.dir_encoder = CoordinateMLP(
@@ -214,6 +216,7 @@ class NeRF(nn.Module):
                 layer_width=W//2,
                 num_layers=1,
                 act=hparams.act,
+                outermost_linear=False,
                 out_activation=None,
                 **kwargs
             )
@@ -223,6 +226,7 @@ class NeRF(nn.Module):
                 num_layers=1,
                 layer_width=W,
                 act=hparams.act,
+                outermost_linear=True,
                 out_activation=None,
                 **kwargs
             )
@@ -231,12 +235,14 @@ class NeRF(nn.Module):
                 out_dim=3,
                 num_layers=1,
                 act=hparams.act,
+                outermost_linear=False,
                 out_activation= nn.Sigmoid(),
                 **kwargs
             )
+            
         if hparams.arch == 'kan':
             kan_layer_with = 32
-            kan_layer_depth= 8
+            kan_layer_depth= 6
             self.xyz_encoder = CoordinateKAN(
                 in_dim=self.in_channels_xyz,
                 out_dim=kan_layer_with,
@@ -274,30 +280,7 @@ class NeRF(nn.Module):
                 act=hparams.act,
                 out_activation= nn.Sigmoid()
             )
-        
-        # # xyz encoding layers
-        # for i in range(D):
-        #     if i == 0:
-        #         layer = nn.Linear(in_channels_xyz, W)
-        #     elif i in skips:
-        #         layer = nn.Linear(W+in_channels_xyz, W)
-        #     else:
-        #         layer = nn.Linear(W, W)
-        #     layer = nn.Sequential(layer, nn.ReLU(True))
-        #     setattr(self, f"xyz_encoding_{i+1}", layer)
-        # self.xyz_encoding_final = nn.Linear(W, W)
-
-        # # direction encoding layers
-        # self.dir_encoding = nn.Sequential(
-        #                         nn.Linear(W+in_channels_dir, W//2),
-        #                         nn.ReLU(True))
-
-        # # output layers
-        # self.sigma = nn.Linear(W, 1)
-        # self.rgb = nn.Sequential(
-        #                 nn.Linear(W//2, 3),
-        #                 nn.Sigmoid())
-
+            
     def forward(self, x, sigma_only=False):
         """
         Encodes input (xyz+dir) to rgb+sigma (not ready to render yet).
