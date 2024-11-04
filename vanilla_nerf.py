@@ -205,7 +205,7 @@ if __name__ == '__main__':
                                default_hp_metric=False)
 
     trainer = Trainer(max_epochs=hparams.num_epochs,
-                      check_val_every_n_epoch=hparams.num_epochs//2,
+                      check_val_every_n_epoch=hparams.check_val_every_n_epoch,
                       callbacks=callbacks,
                       logger=logger,
                       enable_model_summary=True,

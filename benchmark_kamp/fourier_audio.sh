@@ -54,22 +54,22 @@ mlp_layer_width=256
 mlp_num_layers=3
 
 activations=(
-    relu
-    prelu
+    # relu
+    # prelu
     scaled-sine
     sine
-    dualrbf
-    gaussian
-    laplacian
-    super-gaussian
-    quadratic
-    multi-quadratic
-    expsin
-    sinc
-    realgabor
-    gabor
-    sigmoid
-    tanh
+    # dualrbf
+    # gaussian
+    # laplacian
+    # super-gaussian
+    # quadratic
+    # multi-quadratic
+    # expsin
+    # sinc
+    # realgabor
+    # gabor
+    # sigmoid
+    # tanh
 )
 
 for task in "${tasks[@]}"
@@ -89,6 +89,7 @@ do
             --mlp_num_layers $mlp_num_layers \
             --mlp_layer_width $mlp_layer_width \
             --save_dir $save_dir \
+            --sine_w0 30 \
             --save_vis
     done
 done

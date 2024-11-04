@@ -8,8 +8,8 @@ dataseq=('00')
 pes=(NeRF RFF)
 
 # norms=(none layer batch cross global)
-# norms=(layer batch cross global)
-norms=(layer batch)
+norms=(layer batch cross global)
+# norms=(layer batch)
 
 # MLP+None 264K
 # MLP+NeRF 275K
@@ -17,16 +17,16 @@ norms=(layer batch)
 # MLP+RFF  396K 10, 256
 
 activations=(
-    relu
-    prelu
-    scaled-sine
-    sine
-    dualrbf
-    gaussian
-    laplacian
-    super-gaussian
-    quadratic
-    multi-quadratic
+    # relu
+    # prelu
+    # scaled-sine
+    # sine
+    # dualrbf
+    # gaussian
+    # laplacian
+    # super-gaussian
+    # quadratic
+    # multi-quadratic
     expsin
     sinc
     realgabor

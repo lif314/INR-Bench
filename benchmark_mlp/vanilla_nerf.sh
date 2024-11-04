@@ -1,5 +1,5 @@
 #!/bin/bash
-export CUDA_VISIBLE_DEVICES=1
+export CUDA_VISIBLE_DEVICES=0
 
 # nerf_synthetic
 # dataseq=('chair' 'drums' 'ficus' 'hotdog' 'lego' 'materials' 'mic' 'ship')
