@@ -6,3 +6,13 @@ imageio
 jupyter
 kornia
 phantominator
+jaxtyping
+opencv-python
+
+PyMCubes
+pycollada
+trimesh
+pyglet
+
+plyfile
+open3d

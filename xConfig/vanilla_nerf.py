@@ -39,7 +39,7 @@ def get_vanilla_nerf_opts():
                         choices=['mse'],
                         help='loss to use')
 
-    parser.set_defaults(batch_size=8192) # 1024
+    parser.set_defaults(batch_size=8192*2) # 1024
     parser.set_defaults(num_epochs=10) # 16
     parser.set_defaults(check_val_every_n_epoch=5)
     parser.set_defaults(lr=5e-4)
