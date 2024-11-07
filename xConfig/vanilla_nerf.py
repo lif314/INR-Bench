@@ -9,7 +9,7 @@ def get_vanilla_nerf_opts():
     parser.set_defaults(out_features=3) # rgb
 
     # dataset parameters
-    parser.add_argument('--data_path', type=str, default='data/neural_radiance_filed/nerf_synthetic/lego',
+    parser.add_argument('--data_path', type=str, default='data/neural_radiance_field/nerf_synthetic/lego',
                         help='root directory of dataset')
     
     parser.add_argument('--dataset_name', type=str, default='blender',
@@ -26,7 +26,7 @@ def get_vanilla_nerf_opts():
 
     parser.add_argument('--N_samples', type=int, default=64,
                         help='number of coarse samples')
-    parser.add_argument('--N_importance', type=int, default=0, # 128
+    parser.add_argument('--N_importance', type=int, default=128, # 128 # NeRF encoding need Importance Sampling
                         help='number of additional fine samples')
     parser.add_argument('--use_disp', default=False, action="store_true",
                         help='use disparity depth sampling')
@@ -39,7 +39,7 @@ def get_vanilla_nerf_opts():
                         choices=['mse'],
                         help='loss to use')
 
-    parser.set_defaults(batch_size=8192*2) # 1024
+    parser.set_defaults(batch_size=8192) # 1024
     parser.set_defaults(num_epochs=10) # 16
     parser.set_defaults(check_val_every_n_epoch=5)
     parser.set_defaults(lr=5e-4)

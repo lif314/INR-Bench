@@ -2,7 +2,7 @@ import torch
 import torch.nn as nn
 from xModel.xMLP.mlps import CoordinateMLP
 from xModel.xKAN.kans import CoordinateKAN
-from xPE.encodings import NeRFEncoding, RFFEncoding
+from xPE.encodings import NeRFEncoding, RFFEncoding, SHEncoding
 
 class Embedding(nn.Module):
     def __init__(self, in_channels, N_freqs, logscale=True):
@@ -155,30 +155,49 @@ class NeRF(nn.Module):
             self.embedding_xyz = NeRFEncoding(
                 in_dim=3,
                 num_frequencies=10,
-                min_freq_exp=0,
-                max_freq_exp=9,
+                min_freq_exp=0.0,
+                max_freq_exp=8.0,
                 include_input=True) # 10 is the default number
-            self.embedding_dir = NeRFEncoding(
-                in_dim=3,
-                num_frequencies=4,
-                min_freq_exp=0,
-                max_freq_exp=3,
-                include_input=True) # 4 is the default number
+            self.embedding_dir = SHEncoding(levels=4) # default 4
+            # self.embedding_dir = NeRFEncoding(
+            #     in_dim=3,
+            #     num_frequencies=4,
+            #     min_freq_exp=0,
+            #     max_freq_exp=3,
+            #     include_input=True) # 4 is the default number
         elif hparams.pe == "RFF":
             self.embedding_xyz = RFFEncoding(
                 in_dim=3,
-                num_frequencies=10,
-                scale=10,
-                include_input=True) # 10 is the default number
-            self.embedding_dir = RFFEncoding(
+                num_frequencies=64,
+                scale=26,
+                include_input=True) # follow Fourier Feature Network's Setting.
+            self.embedding_dir = SHEncoding(levels=4) # default 4
+            # self.embedding_dir = RFFEncoding(
+            #     in_dim=3,
+            #     num_frequencies=4,
+            #     scale=10,
+            #     include_input=True
+            # ) # 4 is the default number
+        elif hparams.pe == "FKAN":
+            self.embedding_xyz = CoordinateKAN(
                 in_dim=3,
-                num_frequencies=4,
-                scale=10,
-                include_input=True
-            ) # 4 is the default number
+                out_dim=64,
+                num_layers=2,
+                layer_width=64, # fkan_layer_width
+                basis='fourier',
+                outermost_linear=False,
+                norm_type = 'none',
+                input_grid_size=64,
+                hidden_grid_size=4,
+                output_grid_size=4,
+                out_activation= None)
+            self.embedding_dir = SHEncoding(levels=4) 
 
         if self.embedding_xyz is not None and self.embedding_dir is not None:
-            self.in_channels_xyz = self.embedding_xyz.get_out_dim()
+            if hparams.pe == "FKAN":
+                self.in_channels_xyz = 64
+            else:
+                self.in_channels_xyz = self.embedding_xyz.get_out_dim()
             self.in_channels_dir = self.embedding_dir.get_out_dim()
 
         # Model
@@ -237,6 +256,7 @@ class NeRF(nn.Module):
                 act=hparams.act,
                 outermost_linear=False,
                 out_activation= nn.Sigmoid(),
+                # out_activation=None,
                 **kwargs
             )
             

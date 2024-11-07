@@ -9,13 +9,14 @@ export CUDA_VISIBLE_DEVICES=0
 
 dataseq=('lego')
 
-pes=(None NeRF RFF)
+# 1.1M / 1.2M / 1.3M / 1.3M
+pes=(None NeRF RFF FKAN)
 
 activations=(
-    relu
-    prelu
-    scaled-sine
-    sine
+    # relu
+    # prelu
+    # scaled-sine
+    # sine
     gaussian
     laplacian
     super-gaussian
@@ -30,7 +31,7 @@ activations=(
 
 for dataname in "${dataseq[@]}"
 do
-    data_path=data/neural_radiance_filed/nerf_synthetic/$dataname
+    data_path=data/neural_radiance_field/nerf_synthetic/$dataname
     for nonlin in "${activations[@]}"
     do
         for pe in "${pes[@]}"

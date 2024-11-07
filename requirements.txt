@@ -16,3 +16,5 @@ pyglet
 
 plyfile
 open3d
+
+tensorboard

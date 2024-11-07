@@ -66,7 +66,7 @@ def get_opts_common(parser):
                         ],
                         help='positional encoding')
     parser.add_argument('--pe', type=str, default='None',
-                        choices=['NeRF', 'RFF', 'None'],
+                        choices=['NeRF', 'RFF', 'None', 'FKAN'],
                         help='positional encoding')
     
     parser.add_argument('--norm', type=str, default='none',

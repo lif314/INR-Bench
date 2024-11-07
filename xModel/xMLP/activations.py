@@ -14,12 +14,12 @@ class SincActivation(nn.Module):
         return torch.sin(torch.pi * x) / (torch.pi * x)
 
 # Gaussian Activations
-# class GaussianActivation(nn.Module):
-#     def __init__(self, a=1.0, trainable=False):
-#         super().__init__()
-#         self.register_parameter('a', nn.Parameter(a*torch.ones(1), trainable))
-#     def forward(self, x):
-#         return torch.exp(-x**2/(2* self.a**2))
+class GaussianActivation(nn.Module):
+    def __init__(self, a=1.0, trainable=False):
+        super().__init__()
+        self.register_parameter('a', nn.Parameter(a*torch.ones(1), trainable))
+    def forward(self, x):
+        return torch.exp(-x**2/(2* self.a**2))
 
 
 class QuadraticActivation(nn.Module):
@@ -484,14 +484,14 @@ class Exp(nn.Module):
         return self.a * torch.exp(self.b * x)
     
 
-class GaussianActivation(nn.Module):
-    def __init__(self, a: float = 1.0, b: float = 1.0, trainable: bool = False):
-        super().__init__()
-        self.a = nn.Parameter(torch.tensor(a), requires_grad=trainable)
-        self.b = nn.Parameter(torch.tensor(b), requires_grad=trainable)
+# class GaussianActivation(nn.Module):
+#     def __init__(self, a: float = 1.0, b: float = 1.0, trainable: bool = False):
+#         super().__init__()
+#         self.a = nn.Parameter(torch.tensor(a), requires_grad=trainable)
+#         self.b = nn.Parameter(torch.tensor(b), requires_grad=trainable)
 
-    def forward(self, x):
-        return self.a * torch.exp(-self.b * x ** 2)
+#     def forward(self, x):
+#         return self.a * torch.exp(-self.b * x ** 2)
     
 
 class HermiteActivation(nn.Module):
