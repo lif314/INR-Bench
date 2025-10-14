@@ -7,7 +7,8 @@ __pycache__/
 *.so
 
 logs/
-data/
+data/neural_radiance_field/
+data/sdf_regression/
 
 # Distribution / packaging
 .Python

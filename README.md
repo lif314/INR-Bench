@@ -1,16 +1,18 @@
 
 <p align="center">
-  <h1 align="center"><sup></sup>Benchmarking  Coordinate-MLPs and Coordinate-KANs for Implicit Neural Representations: A Neural Tangent Kernel Perspective</h1>
+  <h1 align="center"><sup></sup>INR-Bench: A Unified Benchmark for Implicit Neural Representations in Multi-Domain Regression and Reconstruction</h1>
 
-  <h3 align="center"><a href="https://github.com/lif314/UINRs-Solver">🌐Project page (comming soon)</a> | <a href="https://github.com/lif314/UINRs-Solver">📝Paper (comming soon)</a></h3>
+  <h3 align="center"><a href="https://github.com/lif314/UINRs-Solver">🌐Project page (comming soon)</a> | <a href="https://arxiv.org/abs/2510.10188">📝Arxiv</a></h3>
   <div align="center"></div>
 </p>
 
 <details open=""><summary><b>Abstract</b>
 </summary>
-As a fundamental component of implicit neural representations, coordinate-based MLPs have been extensively utilized in the domains of neural vision, language, and physics. However, the combination of simple linear transformations with nonlinear activations in MLPs renders them ineffective in capturing high-frequency signals and inefficient in parameter utilization. Numerous studies have attempted to address this issue through positional embedding or exploring activation functions with higher-order gradients. Nevertheless, these approaches often suffer from information loss or task-specific limitations. To overcome these challenges, this paper introduces the concept of Coordinate-based KANs, which decodes continuous elements in the target domain from discrete low-dimensional coordinate inputs, establishing a unified implicit neural representation based on the recently proposed Kolmogorov–Arnold networks. Additionally, we propose a model solver and an optimal basis function selection strategy based on this representation for various tasks, including 2D image fitting/inpainting/denoising, audio signal regression, novel view synthesis, 3D shape reconstruction, etc. Extensive experimental results demonstrate that our Coordinate-based KANs exhibit significant potential in these tasks, achieving comparable or superior performance with fewer parameters and better interpretability compared to coordinate-based MLPs.
+Implicit Neural Representations (INRs) have gained success in various signal processing tasks due to their advantages of continuity and infinite resolution. However, the factors influencing their effectiveness and limitations remain underexplored. To better understand these factors, we leverage insights from Neural Tangent Kernel (NTK) theory to analyze how model architectures (classic MLP and emerging KAN), positional encoding, and nonlinear primitives affect the response to signals of varying frequencies. Building on this analysis, we introduce INR-Bench, the first comprehensive benchmark specifically designed for multimodal INR tasks. It includes 56 variants of Coordinate-MLP models (featuring 4 types of positional encoding and 14 activation functions) and 22 Coordinate-KAN models with distinct basis functions, evaluated across 9 implicit multimodal tasks. These tasks cover both forward and inverse problems, offering a robust platform to highlight the strengths and limitations of different neural models, thereby establishing a solid foundation for future research. 
 </details>
 
+## How to run
+See `benchmark_xx`, some test datasets are in the `data` folder.
 
 <!-- TABLE OF CONTENTS -->
 <details open="open" style='padding: 10px; border-radius:5px 15px 15px 5px; border-style: solid; border-width: 1px;'>
